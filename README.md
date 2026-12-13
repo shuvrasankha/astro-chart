@@ -1,0 +1,15 @@
+# Birth chart reader
+
+An astrology birth chart in the browser. Enter a date, time and place of birth to get a zodiac wheel, Sun, Moon and rising signs, houses and today's transits, plus Vedic astrology: North Indian kundli charts (Rashi, Navamsa, Chandra), nakshatras, Vimshottari dashas, dosha and yoga checks such as Manglik, Kaal Sarp and Sade Sati, and two-person kundli matching (Guna Milan).
+
+Available in English, Hindi, Bengali, Marathi and Tamil. The translations are machine-written and have not been reviewed by native speakers.
+
+Everything is computed in the browser; birth details are not sent anywhere. Place search sends only the text you type to OpenStreetMap's Nominatim.
+
+## Credits
+
+- Planet positions: [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT)
+- Street map: [Leaflet](https://leafletjs.com) (BSD-2) with tiles and place search from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL)
+- World outline for the offline map: [Natural Earth](https://www.naturalearthdata.com) (public domain) via world-atlas
+
+Interpretations follow traditional astrology and are for reflection and fun, not fact or advice.

@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birth chart reader</title>
+<meta name="claude:search" content="An astrology birth chart calculator and horoscope generator. Enter a date, time and place of birth for a drawn zodiac wheel, Sun, Moon and rising signs, houses and today's transits, plus Vedic astrology: North Indian kundli charts (Rashi, Navamsa, Chandra), nakshatras, Vimshottari dashas, dosha and yoga checks such as Manglik, Kaal Sarp and Sade Sati, and two-person kundli matching (Guna Milan). Western tropical or Vedic sidereal zodiac, with an optional written reading by Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;600&family=Noto+Sans+Symbols+2&display=swap">
+<style>
+/* Night indigo + violet (ui-ux-pro-max "astrology mystical night sky"), Playfair Display + Inter. One dark palette in both themes: a night subject. */
+:root{color-scheme:dark;--bg:#0F172A;--band:#131936;--panel:#192134;--line:#2A3552;--ink:#F8FAFC;--mute:#94A3B8;--acc:#C4B5FD;--soft:#A5B4FC;--warn:#F87171;--btn:#7C3AED;--btn2:#6D28D9;--hi:rgba(167,139,250,.16);--asc:#5EEAD4;--sans:Inter,system-ui,sans-serif;--serif:'Playfair Display',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.1;margin:0}
+h1{font-size:clamp(36px,5.4vw,56px);line-height:1.04;max-width:16ch}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:6px}
+h3{font-size:22px}
+p{margin:0}
+a{color:inherit}
+nav{position:relative;z-index:5;display:flex;align-items:center;gap:8px 20px;background:rgba(15,23,42,.92);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+nav b{font:500 19px var(--serif);white-space:nowrap;margin-right:auto}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav .scroll a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 12px;color:var(--mute);text-decoration:none;font-size:15px;border-radius:8px;transition:color .2s}
+nav .scroll a:hover{color:var(--ink)}
+nav .scroll a[hidden]{display:none}
+@media(min-width:900px){nav{position:sticky;top:0}}
+@media(max-width:600px){nav b{display:none}}
+.band{position:relative;padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{position:relative;max-width:1240px;margin:0 auto}
+.alt{background:var(--band)}
+header{overflow:hidden}
+#stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lede{color:var(--mute);max-width:62ch;margin-top:12px;font-size:17px}
+.hero{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:32px}
+@media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}}
+/* Cards: one surface for every block of content */
+#f,.three>div,.kundli,#vedic .cols>div,.person,#mOut>*,.year>div,#transits .item,#ai .wrap>#reading:not(:empty){background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,28px)}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 14px;width:100%;transition:border-color .2s,background-color .2s}
+input:hover,select:hover{border-color:#3B4870}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+input:disabled{opacity:.5}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.check{display:flex;align-items:center;gap:10px;font-weight:400;color:var(--mute);cursor:pointer}
+.check input{width:22px;min-height:22px;accent-color:var(--btn)}
+fieldset{border:0;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap}
+legend{font-weight:600;font-size:15px;margin-bottom:6px}
+fieldset label{display:flex;align-items:center;gap:8px;font-weight:400;border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:48px;cursor:pointer;flex:1 1 140px;transition:border-color .2s,background-color .2s}
+fieldset input{width:18px;min-height:18px;accent-color:var(--btn)}
+fieldset label:has(input:checked){border-color:var(--acc);background:var(--hi)}
+details summary{cursor:pointer;color:var(--soft);min-height:44px;display:flex;align-items:center}
+details .row{margin-top:8px}
+.mapbtn{margin-top:8px}
+#mapD{width:min(960px,96vw);max-width:none;max-height:96vh;padding:clamp(14px,2vw,22px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px}
+#mapD::backdrop{background:rgba(2,6,23,.72)}
+#mapD h2{margin:0 0 4px;font-size:clamp(20px,3vw,26px)}
+#mapS{display:block;width:100%;aspect-ratio:2/1;max-height:62vh;background:#0B1226;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair}
+#mapS:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#mapS .land{fill:#26324F}#mapS .bord{fill:none;stroke:#3B4A6E;stroke-width:.6;vector-effect:non-scaling-stroke}
+#mapS .grid{stroke:#1A2440;stroke-width:1;vector-effect:non-scaling-stroke}
+#mapS .city{fill:var(--soft)}#mapS text{fill:var(--mute);font-family:Inter,system-ui,sans-serif}
+#mapS .pin{fill:var(--asc);stroke:#0B1226;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.mapbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#mapW{width:100%;aspect-ratio:3/2;max-height:58vh;border:1px solid var(--line);border-radius:12px;background:#0B1226}
+.mapq{display:flex;gap:8px;margin:8px 0}.mapq input{flex:1}.mapq button{width:auto;padding:8px 18px}
+.mapr{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.mapr button{text-align:left;min-height:44px;width:100%}.mapr:empty{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#mapZ{display:contents}.mapbar button{width:auto;flex:0 0 auto;padding:8px 16px}.mapbar .z{width:48px;padding:0}.mapbar #mapAt{flex:1 1 240px;margin:0}
+.go{background:var(--btn);color:#fff;border:0;font-weight:600;cursor:pointer}
+.go:hover{background:var(--btn2)}
+.go:disabled{opacity:.6;cursor:progress}
+.err{color:var(--warn);min-height:1.5em;font-size:15px}
+.note{color:var(--mute);font-size:14px}
+.wheel{display:grid;gap:12px;justify-items:center}
+.wheel svg{width:100%;max-width:600px;height:auto;display:block}
+.wheel .note{text-align:center}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-top:26px}
+@media(max-width:780px){.three{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:var(--serif);font-weight:500;font-size:clamp(34px,4.6vw,50px);line-height:1;color:var(--acc);margin:8px 0 12px}
+.kicker{color:var(--soft);font-weight:600;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);margin-top:clamp(16px,2.4vw,28px)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{transition:background-color .2s}tbody tr:hover{background:var(--panel)}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.g{font-family:'Noto Sans Symbols 2',sans-serif;color:var(--acc);width:1.6em;padding-right:0}
+.bars{display:grid;gap:12px;margin-top:14px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;gap:10px;align-items:center}
+.bar i{display:block;height:10px;background:var(--soft);border-radius:5px;opacity:.75}
+.bar.top i{background:var(--acc);opacity:1}
+.bars.d .bar{grid-template-columns:5em minmax(0,1fr) 7.5em;font-size:15px}
+.bars.d .bar span:last-child{color:var(--mute);text-align:right}
+.bar.past{opacity:.4}
+.bar.now span:first-child{color:var(--acc);font-weight:600}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin-top:26px}
+@media(max-width:700px){.kgrid{grid-template-columns:minmax(0,1fr)}}
+.kgrid.k3{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.person{display:grid;gap:14px;align-content:start}
+.person h3{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.person h3 button{width:auto;min-height:44px;font:600 15px var(--sans);color:var(--soft);background:none;cursor:pointer}
+.person h3 button:hover{border-color:var(--soft)}
+.koota{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:4px 12px;align-items:center}
+.koota i{display:block;height:10px;background:var(--soft);border-radius:5px}
+.koota i.zero{background:var(--warn);width:8px!important}
+.koota b{font-weight:600}.koota em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.koota span{grid-column:1/-1;color:var(--mute);font-size:15px}
+.kundli{margin:0;display:grid;gap:12px;align-content:start}
+.kundli svg{width:100%;max-width:480px;height:auto;display:block}
+.kundli text{font-family:var(--sans)}
+nav select{width:auto;flex:none;min-height:40px;padding:4px 10px;font-size:15px}
+/* Indian scripts sit taller: more leading so marks above and below the line don't collide. */
+html:not([lang=en]) body{line-height:1.75}
+html:not([lang=en]) h1,html:not([lang=en]) h2,html:not([lang=en]) h3,html:not([lang=en]) .big{line-height:1.35}
+td small{color:var(--mute);font-size:13px}
+.list{display:grid;gap:18px;margin-top:18px}
+.item b{display:block;font-weight:600}
+.item span{color:var(--mute)}
+#transits{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(14px,2vw,20px)}
+.year{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-top:26px}
+.year .note{grid-column:1/-1;background:none;border:0;padding:0}
+@media(max-width:700px){.year{grid-template-columns:minmax(0,1fr)}}
+#reading{margin-top:22px;max-width:74ch;display:grid;gap:12px}
+#reading h3{margin-top:12px;color:var(--acc)}
+#askBtn{width:auto;padding-inline:26px;margin-top:18px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections" data-ia="nav.a"><b data-i="app.title">Birth chart reader</b><div class="scroll"><a data-i="nav.chart" href="#top">Chart</a><a data-i="nav.signs" href="#core">Signs</a><a data-i="nav.vedic" href="#vedic">Vedic</a><a data-i="nav.match" href="#match">Matching</a><a data-i="nav.today" href="#today">Today</a><a data-i="nav.reading" href="#ai" id="aiLink" hidden>Reading</a></div><select id="lang" aria-label="Language" data-ia="lang.label"></select></nav>
+<header class="band" id="top">
+<svg id="stars" aria-hidden="true"></svg>
+<div class="wrap">
+<h1 data-i="hero.h1">Your sky at the moment you were born</h1>
+<p data-i="hero.lede" class="lede">Enter your birth date, time and place. The planets are computed from astronomical data for that exact minute and spot on Earth, then read the way astrologers read them.</p>
+<div class="hero">
+<form id="f" novalidate>
+<label for="date"><span data-i="f.date">Date of birth</span><input id="date" type="date" required></label>
+<label for="time"><span data-i="f.time">Time of birth</span><input id="time" type="time" required></label>
+<label class="check" for="notime"><input id="notime" type="checkbox"> <span data-i="f.notime">I don't know my birth time</span></label>
+<label for="place"><span data-i="f.place">Place of birth</span><input id="place" list="cityList" autocomplete="off" placeholder="Start typing a city" data-ip="f.placeH"></label>
+<datalist id="cityList"></datalist>
+<button type="button" class="mapbtn" data-map="" data-i="map.open">Pick on map</button>
+<details id="manual">
+<summary data-i="f.manual">City not listed? Enter coordinates</summary>
+<div class="row">
+<label for="lat"><span data-i="f.lat">Latitude</span><input id="lat" type="number" step="0.01" min="-90" max="90" placeholder="22.57"></label>
+<label for="lng"><span data-i="f.lng">Longitude</span><input id="lng" type="number" step="0.01" min="-180" max="180" placeholder="88.36"></label>
+</div>
+<label for="zone" style="margin-top:8px"><span data-i="f.zone">Time zone</span><select id="zone"></select></label>
+<p data-i="f.zoneNote" class="note" style="margin-top:6px">North and east are positive. Daylight saving is applied from the time zone's history.</p>
+</details>
+<fieldset>
+<legend data-i="f.zod">Zodiac</legend>
+<label><input type="radio" name="zod" value="t" checked> <span data-i="f.zt">Western (tropical)</span></label>
+<label><input type="radio" name="zod" value="s"> <span data-i="f.zs">Vedic (sidereal, Lahiri)</span></label>
+</fieldset>
+<button data-i="f.go" class="go" type="submit">Read my chart</button>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="wheel">
+<svg id="wheel" viewBox="0 0 400 400" role="img" aria-label="Birth chart wheel" data-ia="f.wheelA"></svg>
+<p class="note" id="who"></p>
+</div>
+</div>
+</div>
+</header>
+
+<section class="band alt" id="core">
+<div class="wrap">
+<h2 id="coreTitle">Your Sun, Moon and rising sign</h2>
+<p data-i="core.lede" class="lede">The three placements that shape a chart most: who you are, what you need, and how you meet the world.</p>
+<div class="three" id="three"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap cols">
+<div>
+<h2 data-i="pt.h">Where every planet sits</h2>
+<p class="lede" id="houseNote">Houses are whole-sign, counted from your rising sign.</p>
+<div style="overflow-x:auto;margin-top:12px"><table id="ptable"><thead><tr><th></th><th data-i="th.planet">Planet</th><th data-i="th.sign">Sign</th><th data-i="th.deg">Degree</th><th data-i="th.house">House</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div>
+<h2 id="elTitle">Element balance</h2>
+<p data-i="el.lede" class="lede">Planets and the rising sign counted by element.</p>
+<div class="bars" id="bars"></div>
+<div class="list" id="placements"></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="vedic">
+<div class="wrap">
+<h2 id="dasaTitle">Kundli, nakshatra and dashas</h2>
+<p data-i="v.lede" class="lede">Vedic timing from your Moon's lunar mansion, using the sidereal (Lahiri) zodiac whichever zodiac the chart above shows.</p>
+<div class="kgrid k3">
+<figure class="kundli">
+<h3 data-i="k.d1h">Rashi chart (D1)</h3>
+<svg id="kundli" viewBox="-4 -4 308 308" role="img" aria-label="North Indian Rashi kundli chart" data-ia="k.d1a"></svg>
+<figcaption class="note" id="kCap"></figcaption>
+</figure>
+<figure class="kundli">
+<h3 data-i="k.d9h">Navamsa chart (D9)</h3>
+<svg id="d9" viewBox="-4 -4 308 308" role="img" aria-label="North Indian Navamsa D9 chart" data-ia="k.d9a"></svg>
+<figcaption class="note" id="d9Cap"></figcaption>
+</figure>
+<figure class="kundli">
+<h3 data-i="k.moonh">Moon chart (Chandra kundli)</h3>
+<svg id="chandra" viewBox="-4 -4 308 308" role="img" aria-label="North Indian Chandra kundli, Moon chart" data-ia="k.moona"></svg>
+<figcaption class="note" id="cCap"></figcaption>
+</figure>
+</div>
+<div class="cols">
+<div>
+<p data-i="v.mang" class="kicker">Manglik dosha</p>
+<p class="big" id="mangTitle"></p>
+<p id="mangText"></p>
+</div>
+<div>
+<div class="list" id="mangList" style="margin-top:0"></div>
+<p data-i="v.mangNote" class="note" style="margin-top:14px">Rule used: Mars in house 1, 2, 4, 7, 8 or 12, counted whole-sign from Lagna, Moon and Venus in the sidereal chart. Traditions differ: some leave out the 2nd house, and texts list many more cancellations than the two checked here.</p>
+</div>
+</div>
+<div class="cols">
+<div>
+<p data-i="v.ks" class="kicker">Kaal Sarp dosha</p>
+<p class="big" id="ksTitle"></p>
+<p id="ksText"></p>
+</div>
+<div>
+<div class="list" id="ksList" style="margin-top:0"></div>
+<p data-i="v.ksNote" class="note" style="margin-top:14px">Rule used: Sun, Moon, Mars, Mercury, Jupiter, Venus and Saturn all within the 180° from Rahu to Ketu on one side, by degree, with the mean node; one planet across the axis counts as partial. Traditions differ: some count by sign instead, use the true node, or call the Ketu-to-Rahu side Kaal Amrit yoga.</p>
+</div>
+</div>
+<div class="cols">
+<div>
+<p data-i="v.pd" class="kicker">Pitra dosha</p>
+<p class="big" id="pdTitle"></p>
+<p id="pdText"></p>
+</div>
+<div>
+<div class="list" id="pdList" style="margin-top:0"></div>
+<p data-i="v.pdNote" class="note" style="margin-top:14px">Checks used, by sidereal sign: Sun with Rahu, Ketu or Saturn; Rahu or Ketu in the 9th house (father and ancestors); the 9th house's lord with Rahu or Ketu. Traditions differ widely on Pitra dosha, and many add further conditions.</p>
+</div>
+</div>
+<div class="cols">
+<div>
+<p data-i="v.yg" class="kicker">Yogas</p>
+<p class="big" id="ygTitle"></p>
+<div class="list" id="ygList"></div>
+</div>
+<div>
+<p data-i="v.od" class="kicker">Other doshas</p>
+<p class="big" id="odTitle"></p>
+<div class="list" id="odList"></div>
+</div>
+</div>
+<p data-i="v.ygNote" class="note">Yogas and doshas are worked out from sidereal (Lahiri) signs with whole-sign houses. Each has many versions across texts; the rule used for each is under "Rules used". Not covered: Shadbala, Ashtakavarga, divisional charts beyond D9, and South Indian matching.</p>
+<div class="cols">
+<div>
+<p data-i="v.ss" class="kicker">Sade Sati</p>
+<p class="big" id="ssTitle"></p>
+<p id="ssText"></p>
+</div>
+<div>
+<p data-i="v.ssP" class="kicker">Your Sade Sati periods</p>
+<div class="list" id="ssList"></div>
+<p data-i="v.ssNote" class="note" style="margin-top:14px">Sade Sati is the roughly seven and a half years sidereal Saturn spends in the sign before your Moon, on it, and after it. Dates are worked out from Saturn's actual motion, retrograde returns included.</p>
+</div>
+</div>
+<div class="cols">
+<div>
+<p data-i="v.dh" class="kicker">Dhaiya</p>
+<p class="big" id="dhTitle"></p>
+<p id="dhText"></p>
+</div>
+<div>
+<p data-i="v.dhP" class="kicker">Your Dhaiya periods</p>
+<div class="list" id="dhList"></div>
+<p data-i="v.dhNote" class="note" style="margin-top:14px">Dhaiya, or small Panoti, is the roughly two and a half years sidereal Saturn spends in the 4th sign from your Moon (Kantaka Shani) or the 8th (Ashtama Shani).</p>
+</div>
+</div>
+<div class="cols">
+<div>
+<p data-i="v.nak" class="kicker">Moon nakshatra</p>
+<p class="big" id="nakName"></p>
+<p id="nakText"></p>
+<div class="list" id="nakMore"></div>
+</div>
+<div>
+<p data-i="v.md" class="kicker">Vimshottari mahadashas</p>
+<div class="bars" id="dasaBars"></div>
+<h3 style="margin-top:28px" id="subTitle"></h3>
+<div class="bars" id="subBars"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="match">
+<div class="wrap">
+<h2 data-i="m.h">Kundli matching</h2>
+<p data-i="m.lede" class="lede">Ashtakoota Guna Milan: the eight-part, 36-point score families use before a marriage, worked out from both Moons' nakshatras and signs.</p>
+<form id="mf" novalidate>
+<div class="kgrid" id="people"></div>
+<button data-i="m.go" class="go" type="submit" style="margin-top:20px;max-width:360px">Match the two charts</button>
+<p class="err" id="mErr" role="alert"></p>
+</form>
+<div class="cols" id="mOut">
+<div>
+<p class="kicker" id="mWho"></p>
+<p class="big" id="mTotal"></p>
+<p id="mVerdict"></p>
+<div class="list" id="mFlags"></div>
+</div>
+<div class="list" id="kootas" style="margin-top:0"></div>
+</div>
+<p data-i="m.note" class="note" style="margin-top:22px">Scores use the widely published North Indian tables, with Moon positions in the sidereal (Lahiri) zodiac. Some traditions grade Vashya, Gana and Yoni a little differently, and cancel Nadi or Bhakoot dosha in special cases this page doesn't apply.</p>
+</div>
+</section>
+
+<section class="band alt" id="today">
+<div class="wrap">
+<h2 data-i="td.h">Predictions for today</h2>
+<p class="lede" id="todayNote"></p>
+<div class="list" id="transits"></div>
+<h2 data-i="td.year" style="margin-top:44px">Themes for the year</h2>
+<p data-i="td.yearLede" class="lede">The two slow planets that set the year's tone, and the part of your life each is moving through.</p>
+<div class="year" id="year"></div>
+</div>
+</section>
+
+<section class="band" id="ai" hidden>
+<div class="wrap">
+<h2 data-i="rd.title">A full written reading</h2>
+<p data-i="rd.lede" class="lede">Claude reads the whole chart and today's sky together and writes a personal reading: character, love, work and the year ahead, plus your kundli match once you have matched two charts above.</p>
+<button data-i="rd.go" class="go" id="askBtn" type="button">Write my reading</button>
+<div id="reading" aria-live="polite"></div>
+</div>
+</section>
+
+<footer class="band alt"><div class="wrap" data-i="foot">Positions come from astronomy-engine and are accurate to well under a degree. The interpretations are traditional astrology, offered for reflection and fun, not as fact or advice.</div></footer>
+
+<dialog id="mapD" aria-labelledby="mapH">
+<h2 id="mapH" data-i="map.h">Pick your place of birth</h2>
+<p class="note" id="mapHelp" data-i="map.help">Drag to move, scroll or pinch to zoom, tap to drop the pin.</p>
+<form id="mapF" class="mapq" hidden><label for="mapQ" class="sr" data-i="map.q">Search a place</label><input id="mapQ" type="search" autocomplete="off" placeholder="Search a place" data-ip="map.q"><button type="submit" data-i="map.go">Search</button></form>
+<div id="mapR" class="mapr" aria-live="polite"></div>
+<div id="mapW" hidden></div>
+<svg id="mapS" tabindex="0" role="application" data-ia="map.a" aria-label="World map" aria-describedby="mapAt"></svg>
+<div class="mapbar"><span id="mapZ"><button type="button" class="z" id="mapIn" data-ia="map.in" aria-label="Zoom in">+</button><button type="button" class="z" id="mapOut" data-ia="map.out" aria-label="Zoom out">−</button></span>
+<p id="mapAt" class="note" aria-live="polite"></p>
+<button type="button" id="mapNo" data-i="map.cancel">Cancel</button><button type="button" id="mapOk" class="go" data-i="map.use" disabled>Use this place</button></div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="i18n.js"></script>
+<script src="astro.js"></script>
+<script src="cities.js"></script>
+<script src="map.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = Astro.SIGNS;
+const VS = '︎';
+const SG = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+const PG = {Sun:'☉',Moon:'☽',Mercury:'☿',Venus:'♀',Mars:'♂',Jupiter:'♃',Saturn:'♄',Uranus:'♅',Neptune:'♆',Pluto:'♇','North Node':'☊',Ascendant:'AC',Midheaven:'MC'};
+const EL = ['Fire','Earth','Air','Water'];
+// Text goes through I18N: t() for sentences, T() for names (planets, signs, nakshatras…), m() for what astro.js returns.
+// The Claude prompt is always built in English with te()/me().
+const {t, te, m, me} = I18N, T = I18N.term, AB = I18N.ab, K = (k, p) => ({k, p});
+const ord = n => n + (['th','st','nd','rd'][n % 10 > 3 || ~~(n / 10) === 1 ? 0 : n % 10]);
+const dm = d => `${Math.floor(d)}°${String(Math.floor((d % 1) * 60)).padStart(2, '0')}′`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Starfield behind the header: static, seeded, decorative only.
+{ let x = 7; const r = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  $('stars').innerHTML = Array.from({length:160}, () => `<circle cx="${(r() * 100).toFixed(2)}%" cy="${(r() * 100).toFixed(2)}%" r="${(r() ** 3 * 1.4 + .35).toFixed(2)}" fill="#fff" opacity="${(r() * .55 + .15).toFixed(2)}"/>`).join(''); }
+
+// City list and zone picker. City and zone names stay in English in every language.
+const label = c => `${c[0]}, ${c[1]}`;
+$('cityList').innerHTML = CITIES.map(c => `<option value="${esc(label(c))}">`).join('');
+let zones = ['UTC'];
+try { zones = Intl.supportedValuesOf('timeZone'); } catch (e) {}
+zones = [...new Set([...zones, ...CITIES.map(c => c[4])])].sort(); // browsers may list an older alias (Asia/Calcutta) but not the cities' own
+$('zone').innerHTML = zones.map(z => `<option>${esc(z)}</option>`).join('');
+try { $('zone').value = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+$('notime').onchange = () => { $('time').disabled = $('notime').checked; };
+$('place').oninput = () => {
+  const c = CITIES.find(c => label(c) === $('place').value);
+  if (c) { $('lat').value = c[2]; $('lng').value = c[3]; $('zone').value = c[4]; }
+};
+
+function read(p = '') {
+  const v = {date:$(p + 'date').value, time:$(p + 'time').value, notime:$(p + 'notime').checked, place:$(p + 'place').value.trim(), lat:parseFloat($(p + 'lat').value), lng:parseFloat($(p + 'lng').value), zone:$(p + 'zone').value, zod:p ? 's' : document.querySelector('[name=zod]:checked').value};
+  const c = CITIES.find(c => label(c).toLowerCase() === v.place.toLowerCase()) || (v.place && CITIES.find(c => c[0].toLowerCase() === v.place.toLowerCase().split(',')[0].trim()));
+  if (c) Object.assign(v, {place:label(c), lat:c[2], lng:c[3], zone:c[4]});
+  return v;
+}
+function write(v, p = '') {
+  $(p + 'date').value = v.date; $(p + 'time').value = v.time; $(p + 'notime').checked = v.notime; $(p + 'time').disabled = v.notime;
+  $(p + 'place').value = v.place; $(p + 'lat').value = v.lat; $(p + 'lng').value = v.lng; $(p + 'zone').value = v.zone;
+  if (!p) document.querySelector(`[name=zod][value=${v.zod === 's' ? 's' : 't'}]`).checked = true;
+}
+
+let cur = null;
+// Validates birth inputs; returns an error message, or the UTC birth instant.
+function birthUtc(v) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return t('e.date');
+  if (!v.notime && !/^\d{2}:\d{2}/.test(v.time)) return t('e.time');
+  if (!(Math.abs(v.lat) <= 90 && Math.abs(v.lng) <= 180)) return t('e.place');
+  const [y, mo, d] = v.date.split('-').map(Number), [h, mi] = v.notime ? [12, 0] : v.time.split(':').map(Number);
+  if (y < 1700 || y > 2100) return t('e.year');
+  return Astro.localToUtc(y, mo, d, h, mi, v.zone);
+}
+function run(v, sample) {
+  const utc = birthUtc(v);
+  if (typeof utc === 'string') return utc;
+  const [y, mo, d] = v.date.split('-').map(Number);
+  const sid = v.zod === 's';
+  const natal = Astro.chart(utc, v.lat, v.lng, sid);
+  const now = Astro.chart(new Date(), v.lat, v.lng, sid);
+  cur = {v, natal, now, utc, sample};
+  draw(natal, v.notime);
+  const when = new Date(y, mo - 1, d).toLocaleDateString(I18N.locale(), {day:'numeric', month:'long', year:'numeric'});
+  $('who').textContent = (sample ? t('who.sample') : '') + t(v.notime ? 'who.notime' : 'who', {when, time:v.time, place:v.place || `${v.lat}, ${v.lng}`, zod:K(sid ? 'zod.s' : 'zod.t')});
+  render(natal, now, v.notime);
+  return '';
+}
+
+// Wheel: Ascendant on the left, signs counter-clockwise, as astrologers draw it.
+function draw(c, notime) {
+  const base = notime ? 0 : c.asc.lon;
+  const P = (lon, r) => { const a = (180 + lon - base) * Math.PI / 180; return [200 + r * Math.cos(a), 200 - r * Math.sin(a)]; };
+  const arc = (r1, r2, a1, a2) => { const [x1,y1] = P(a1,r2), [x2,y2] = P(a2,r2), [x3,y3] = P(a2,r1), [x4,y4] = P(a1,r1); return `M${x1} ${y1}A${r2} ${r2} 0 0 0 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 1 ${x4} ${y4}Z`; };
+  let s = `<circle cx="200" cy="200" r="196" fill="var(--panel)"/>`;
+  for (let i = 0; i < 12; i++) {
+    s += `<path d="${arc(158, 194, i * 30, i * 30 + 30)}" fill="${i % 2 ? 'var(--bg)' : 'var(--panel)'}" stroke="var(--line)"/>`;
+    const [x, y] = P(i * 30 + 15, 176);
+    s += `<text x="${x}" y="${y}" font-size="17" fill="${['#FDA4AF','#E2E8F0','#A5B4FC','#67E8F9'][i % 4]}" text-anchor="middle" dominant-baseline="central" font-family="'Noto Sans Symbols 2',sans-serif">${SG[i]}${VS}</text>`;
+    if (!notime) { const [hx, hy] = P(i * 30 + 15 + Math.floor(c.asc.lon / 30) * 30, 146); s += `<text x="${hx}" y="${hy}" font-size="10" fill="var(--mute)" text-anchor="middle" dominant-baseline="central">${i + 1}</text>`; }
+  }
+  for (let d = 0; d < 360; d += 5) { const [a,b] = P(d, 158), [e,f] = P(d, d % 30 ? 154 : 136); s += `<line x1="${a}" y1="${b}" x2="${e}" y2="${f}" stroke="var(--line)"/>`; }
+  s += `<circle cx="200" cy="200" r="136" fill="none" stroke="var(--line)"/><circle cx="200" cy="200" r="88" fill="var(--bg)" stroke="var(--line)"/>`;
+  const pts = c.planets.slice(0, 10);
+  for (const a of Astro.aspects(pts, pts).filter(a => a.type !== 'conjunct' && a.p.name < a.q.name)) {
+    const [x1,y1] = P(a.p.lon, 88), [x2,y2] = P(a.q.lon, 88), hard = a.type === 'square' || a.type === 'opposite';
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hard ? 'var(--warn)' : 'var(--soft)'}" stroke-width="1" opacity=".75"${hard ? '' : ' stroke-dasharray="3 3"'}/>`;
+  }
+  if (!notime) {
+    for (const [lon, k] of [[c.asc.lon, 'AC'], [c.mc.lon, 'MC']]) {
+      const [x1,y1] = P(lon, 88), [x2,y2] = P(lon, 198);
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${k === 'AC' ? 'var(--asc)' : 'var(--ink)'}" stroke-width="1.5"/>`;
+    }
+  }
+  // Spread glyphs that would overlap, keeping each tick at its true degree.
+  const list = c.planets.map(p => ({p, d:p.lon})).sort((a, b) => a.d - b.d);
+  for (let k = 0; k < 4; k++) for (let i = 0; i < list.length; i++) { const a = list[i], b = list[(i + 1) % list.length], gap = Astro.norm(b.d - a.d); if (gap < 9) { a.d -= (9 - gap) / 2; b.d += (9 - gap) / 2; } }
+  for (const {p, d} of list) {
+    const [t1,t2] = P(p.lon, 136), [t3,t4] = P(p.lon, 128), [x,y] = P(d, 114);
+    s += `<line x1="${t1}" y1="${t2}" x2="${t3}" y2="${t4}" stroke="var(--ink)"/>`;
+    s += `<text x="${x}" y="${y}" font-size="16" fill="${p.name === 'Sun' || p.name === 'Moon' ? 'var(--acc)' : 'var(--ink)'}" text-anchor="middle" dominant-baseline="central" font-family="'Noto Sans Symbols 2',sans-serif"><title>${esc(T(p.name))} ${dm(p.deg)} ${esc(T(S[p.sign]))}</title>${PG[p.name]}${VS}</text>`;
+  }
+  if (!notime) { const [x, y] = P(c.asc.lon, 72); s += `<text x="${x + 6}" y="${y - 8}" font-size="11" font-weight="600" fill="var(--asc)">${esc(AB('Asc'))}</text>`; }
+  $('wheel').innerHTML = s;
+}
+
+function render(c, now, notime) {
+  const [sun, moon] = c.planets;
+  const cards = [['Sun', sun], ['Moon', moon]];
+  if (!notime) cards.push(['Rising', c.asc]);
+  $('coreTitle').textContent = notime ? t('core.t.notime') : t('core.t', {sun:S[sun.sign], moon:S[moon.sign], asc:S[c.asc.sign]});
+  $('three').innerHTML = cards.map(([n, p]) => `<div><p class="kicker">${esc(t('core.kicker', {n, k:K('core.k.' + n)}))}</p><p class="big">${esc(T(S[p.sign]))}</p><p>${esc(t('core.' + n, {trait:K('trait.' + p.sign)}))}</p><p class="note" style="margin-top:8px">${esc(notime || n === 'Rising' ? t('core.pos', {deg:dm(p.deg), sign:S[p.sign]}) : t('core.posH', {deg:dm(p.deg), sign:S[p.sign], h:p.house}))}</p></div>`).join('')
+    + (notime ? `<div><p class="kicker">${esc(t('core.unk.k'))}</p><p class="big">?</p><p>${esc(t('core.unk.p'))}</p></div>` : '');
+  const rows = c.planets.concat(notime ? [] : [Object.assign({name:'Ascendant'}, c.asc), Object.assign({name:'Midheaven'}, c.mc)]);
+  $('ptable').tBodies[0].innerHTML = rows.map(p => `<tr><td class="g"${p.name === 'Ascendant' ? ' style="color:var(--asc)"' : ''}>${PG[p.name]}${p.name.length > 9 ? '' : VS}</td><td>${esc(T(p.name))}</td><td>${esc(T(S[p.sign]))}${p.nak ? `<br><small>${esc(T(p.nak.name))} ${p.nak.pada}</small>` : ''}</td><td>${dm(p.deg)}${p.retro && p.name !== 'North Node' ? ' ℞' : ''}</td><td>${notime || !p.house ? '–' : p.house}</td></tr>`).join('');
+  $('houseNote').textContent = t(notime ? 'pt.note.notime' : 'pt.note');
+  const pts = c.planets.slice(0, 10).concat(notime ? [] : [c.asc]);
+  const count = [0, 0, 0, 0]; for (const p of pts) count[p.sign % 4]++;
+  const max = Math.max(...count);
+  $('elTitle').textContent = t('el.t', {el:EL[count.indexOf(max)]});
+  $('bars').innerHTML = EL.map((e, i) => `<div class="bar${count[i] === max ? ' top' : ''}"><span>${esc(T(e))}</span><i style="width:${count[i] / pts.length * 100}%"></i><span>${count[i]}</span></div>`).join('');
+  $('placements').innerHTML = c.planets.slice(2, 7).map(p => `<div class="item"><b>${esc(t(notime ? 'pl.b' : 'pl.bH', {planet:p.name, sign:S[p.sign], h:p.house}))}</b><span>${esc(t(notime ? 'pl.s' : 'pl.sH', {area:K('area.' + p.name), trait:t('trait.' + p.sign).split(';')[0], house:K('house.' + (p.house - 1))}))}</span></div>`).join('');
+
+  const natalPts = c.planets.concat(notime ? [] : [Object.assign({name:'Ascendant'}, c.asc), Object.assign({name:'Midheaven'}, c.mc)]);
+  const tr = Astro.aspects(now.planets.slice(0, 10), natalPts, 0.4).slice(0, 7);
+  cur.transits = tr;
+  const today = new Date().toLocaleDateString(I18N.locale(), {weekday:'long', day:'numeric', month:'long'});
+  $('todayNote').textContent = t('today.note', {date:today});
+  $('transits').innerHTML = tr.length ? tr.map(a => `<div class="item"><b>${esc(t('tr.b', {p:a.p.name, type:a.type, q:a.q.name}) + (a.orb < 1 ? t('tr.exact') : ''))}</b><span>${esc(t('tr.s.' + a.type, {p:a.p.name, area:K('area.' + a.q.name), drive:K('drive.' + a.p.name)}))}</span></div>`).join('') : `<p class="note">${esc(t('tr.none'))}</p>`;
+  const [ju, sa] = [now.planets[5], now.planets[6]];
+  const hj = notime ? ju.sign - sun.sign : ju.sign - c.asc.sign, hs = notime ? sa.sign - sun.sign : sa.sign - c.asc.sign;
+  const h = x => ((x % 12) + 12) % 12;
+  $('year').innerHTML = [['Jupiter', ju, h(hj)], ['Saturn', sa, h(hs)]].map(([n, p, i]) => `<div><p class="kicker">${esc(t('pl.b', {planet:n, sign:S[p.sign]}))}${p.retro ? ' ℞' : ''}</p><p class="big">${esc(t('yr.house', {h:i + 1}))}</p><p>${esc(t('yr.' + n, {house:K('house.' + i)}))}</p></div>`).join('')
+    + (notime ? `<p class="note">${esc(t('yr.note'))}</p>` : '');
+  vedic(c, notime);
+}
+
+const my = d => d.toLocaleDateString(I18N.locale(), {month:'short', year:'numeric'});
+const myEn = d => d.toLocaleDateString(undefined, {month:'short', year:'numeric'});
+// North Indian kundli: houses are fixed boxes, house 1 is the top diamond and they run anticlockwise; signs rotate.
+const KH = [[150,75],[75,25],[25,75],[75,150],[25,225],[75,275],[150,225],[225,275],[275,225],[225,150],[275,75],[225,25]];
+const KN = [[150,132],[75,60],[60,75],[132,150],[60,225],[75,240],[150,168],[225,240],[240,225],[168,150],[240,75],[225,60]];
+const KAB = {Sun:'Su',Moon:'Mo',Mars:'Ma',Mercury:'Me',Jupiter:'Ju',Venus:'Ve',Saturn:'Sa'};
+// mode: 'd1' Rashi, 'd9' Navamsa (points placed by navamsa sign), 'moon' Chandra kundli (Moon's sign as house 1).
+function kundli(c, notime, mode = 'd1') {
+  const d9 = mode === 'd9', moonMode = mode === 'moon';
+  const off = c.sidereal ? 0 : Astro.ayanamsa(cur.utc), sg = d9 ? l => Astro.navamsa(l - off) : l => Math.floor(Astro.norm(l - off) / 30);
+  const node = c.planets[10];
+  const pts = c.planets.filter(p => KAB[p.name]).map(p => ({t:AB(KAB[p.name]) + (p.retro ? '℞' : ''), s:sg(p.lon), hi:p.name === 'Sun' || p.name === 'Moon'}))
+    .concat([{t:AB('Ra'), s:sg(node.lon)}, {t:AB('Ke'), s:sg(node.lon + 180)}]);
+  const lagna = notime || moonMode ? sg(c.planets[1].lon) : sg(c.asc.lon);
+  if (moonMode && !notime) pts.push({t:AB('Lg'), s:sg(c.asc.lon), lg:true});
+  let s = `<rect x="0" y="0" width="300" height="300" rx="6" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.5"/>
+<path d="M0 0L300 300M300 0L0 300M150 0L300 150L150 300L0 150Z" fill="none" stroke="var(--mute)" stroke-width="1.2"/>
+<path d="M150 0L225 75L150 150L75 75Z" fill="var(--hi)" stroke="var(--mute)" stroke-width="1.2"/>`;
+  for (let h = 0; h < 12; h++) {
+    const sign = (lagna + h) % 12, [nx, ny] = KN[h], [cx, cy] = KH[h];
+    s += `<text x="${nx}" y="${ny}" font-size="12" fill="var(--mute)" text-anchor="middle" dominant-baseline="central">${sign + 1}</text>`;
+    const here = pts.filter(p => p.s === sign);
+    if (h === 0 && !moonMode) here.unshift({t: notime ? AB('Mo') + ' ' + AB('Lg') : AB('Asc'), lg:true});
+    const top = h === 0 && !moonMode, per = here.length > 4 ? 2 : 1, rows = [];
+    for (let i = 0; i < here.length; i += per) rows.push(here.slice(i, i + per));
+    rows.forEach((r, i) => {
+      const y = cy + (i - (rows.length - 1) / 2) * 14 + (top ? -8 : 0);
+      s += `<text x="${cx}" y="${y}" font-size="13" text-anchor="middle" dominant-baseline="central">${r.map(p => `<tspan fill="${p.lg ? 'var(--asc)' : p.hi ? 'var(--acc)' : 'var(--ink)'}" font-weight="${p.lg ? 400 : 600}">${esc(p.t)}</tspan>`).join(' ')}</text>`;
+    });
+  }
+  $(d9 ? 'd9' : moonMode ? 'chandra' : 'kundli').innerHTML = s;
+  if (moonMode) { $('cCap').textContent = t(notime ? 'kc.moon' : 'kc.moonLg', {sign:S[lagna]}); return; }
+  if (d9) { $('d9Cap').textContent = notime ? t('kc.d9.notime') : t('kc.d9', {sign:S[lagna]}); return; }
+  $('kCap').textContent = notime ? t('kc.d1.notime') : t('kc.d1', {sign:S[lagna]});
+}
+function mangal(c, notime) {
+  const off = c.sidereal ? 0 : Astro.ayanamsa(cur.utc), sg = l => Math.floor(Astro.norm(l - off) / 30), P = c.planets;
+  const refs = notime ? {} : {Lagna:sg(c.asc.lon)};
+  Object.assign(refs, {Moon:sg(P[1].lon), Venus:sg(P[3].lon)});
+  const r = Astro.manglik(sg(P[4].lon), sg(P[5].lon), refs);
+  cur.manglik = r;
+  $('mangTitle').textContent = t('mang.' + r.level + '.t');
+  $('mangText').textContent = t('mang.' + r.level + '.x') + (notime ? t('mang.notime') : '');
+  $('mangList').innerHTML = r.checks.map(k => `<div class="item"><b>${esc(t('mang.from', {from:k.from, h:k.house}))}</b><span>${esc(t(k.hit ? 'mang.hit' : 'mang.clear'))}</span></div>`).join('')
+    + (r.cancels.length ? `<div class="item"><b>${esc(t('mang.cancel'))}</b><span>${esc(t('mang.cancels', {list:{join:'; ', items:r.cancels}}))}</span></div>` : '');
+}
+function sadeSati(c, notime) {
+  const off = c.sidereal ? 0 : Astro.ayanamsa(cur.utc), moonSign = Math.floor(Astro.norm(c.planets[1].lon - off) / 30), now = Date.now();
+  const ps = Astro.sadeSati(moonSign, new Date(+cur.utc - 8 * 31557600000), new Date(+cur.utc + 100 * 31557600000)).filter(x => +x.end > +cur.utc); // scan starts early only to find a period under way at birth
+  const p = ps.find(x => +x.start <= now && now < +x.end), next = ps.find(x => +x.start > now);
+  const ph = p && [...p.phases].reverse().find(f => +f.start <= now);
+  const age = d => Math.max(0, Math.floor((d - cur.utc) / 31557600000));
+  cur.sadeSati = {p, ph, next};
+  $('ssTitle').textContent = p ? t('ss.t.in', {phase:K('ss.' + ph.phase + '.short')}) : t('ss.t.not');
+  $('ssText').textContent = (p ? t('ss.x.in', {desc:K('ss.' + ph.phase + '.x'), date:my(p.end)}) : next ? t('ss.x.next', {start:my(next.start), sign:S[(moonSign + 11) % 12], end:my(next.end)}) : t('ss.x.none'))
+    + t('ss.moon', {sign:S[moonSign]}) + (notime ? t('sat.notime') : '');
+  const first = (x, f) => x.phases.find(y => y.phase === f);
+  $('ssList').innerHTML = ps.map(x => `<div class="item"><b>${esc(t('per.range', {a:x.start.getFullYear(), b:x.end.getFullYear()}) + (+x.start < +cur.utc ? t('per.atBirth') : t('per.ages', {a:age(+x.start), b:age(+x.end)})) + (x === p ? t('per.now') : ''))}</b><span>${esc(t('ss.phases', {list:{join:', ', items:['rising', 'peak', 'setting'].filter(f => first(x, f)).map(f => K('ss.from.' + f, {date:my(first(x, f).start)}))}}))}</span></div>`).join('');
+}
+const DHN = {'4th':'Kantaka Shani', '8th':'Ashtama Shani'};
+function dhaiya(c, notime) {
+  const off = c.sidereal ? 0 : Astro.ayanamsa(cur.utc), moonSign = Math.floor(Astro.norm(c.planets[1].lon - off) / 30), now = Date.now();
+  const ps = Astro.dhaiya(moonSign, new Date(+cur.utc - 8 * 31557600000), new Date(+cur.utc + 100 * 31557600000)).filter(x => +x.end > +cur.utc);
+  const p = ps.find(x => +x.start <= now && now < +x.end), next = ps.find(x => +x.start > now);
+  const age = d => Math.max(0, Math.floor((d - cur.utc) / 31557600000)), kind = x => x.phases[0].phase;
+  cur.dhaiya = {p, next};
+  $('dhTitle').textContent = p ? t('dh.t.in', {name:DHN[kind(p)]}) : t('dh.t.not');
+  $('dhText').textContent = (p ? t('dh.x.in', {desc:K('dh.' + kind(p) + '.x'), date:my(p.end)}) : next ? t('dh.x.next', {name:DHN[kind(next)], where:K('dh.where.' + kind(next)), start:my(next.start), end:my(next.end)}) : t('dh.x.none'))
+    + (notime ? t('sat.notime') : '');
+  $('dhList').innerHTML = ps.map(x => `<div class="item"><b>${esc(t('per.range', {a:my(x.start), b:my(x.end)}) + (+x.start < +cur.utc ? t('per.atBirth') : t('per.ages', {a:age(+x.start), b:age(+x.end)})) + (x === p ? t('per.now') : ''))}</b><span>${esc(t('dh.item', {name:DHN[kind(x)], where:K('dh.where.' + kind(x))}))}</span></div>`).join('');
+}
+function kaalSarp(c, notime) {
+  const off = c.sidereal ? 0 : Astro.ayanamsa(cur.utc), sid = p => ({name:p.name, lon:Astro.norm(p.lon - off)});
+  const seven = c.planets.slice(0, 7).map(sid), rahu = Astro.norm(c.planets[10].lon - off);
+  const r = Astro.kaalSarp(seven, rahu, notime ? null : Math.floor(Astro.norm(c.asc.lon - off) / 30));
+  cur.kaalSarp = r;
+  const side = K('ks.side.' + r.side);
+  $('ksTitle').textContent = r.level === 'full' ? (r.type ? t('ks.t.full', {type:r.type}) : t('ks.t.fullNoType')) : t(r.level === 'partial' ? 'ks.t.partial' : 'ks.t.none');
+  $('ksText').textContent = r.level === 'none' ? t('ks.x.none')
+    : (r.level === 'full' ? t('ks.x.full', {side}) : t('ks.x.partial', {side, planet:r.outside[0]})) + t('ks.x.trad')
+    + (r.type ? t('ks.x.type', {type:r.type, h:r.rahuHouse, house:K('house.' + (r.rahuHouse - 1))}) : notime ? t('ks.x.notime') : '');
+  const rk = rahu, dm2 = l => `${dm(l % 30)} ${T(S[Math.floor(l / 30)])}`;
+  $('ksList').innerHTML = `<div class="item"><b>${esc(t('ks.axis', {r:dm2(rk), k:dm2(Astro.norm(rk + 180))}))}</b><span>${esc(t('ks.axis.s'))}</span></div>`
+    + seven.map(p => { const d = Astro.norm(p.lon - rk), fwd = d > 0 && d < 180; return `<div class="item"><b>${esc(t('ks.pl', {planet:p.name, pos:dm2(p.lon)}))}</b><span>${esc(t(fwd ? 'ks.rk' : 'ks.kr'))}</span></div>`; }).join('');
+}
+const PD_ALL = ['pd.sunRahu', 'pd.sunKetu', 'pd.sunSaturn', 'pd.rahu9', 'pd.ketu9', 'pd.lordRahu', 'pd.lordKetu'];
+function pitra(c, notime) {
+  const off = c.sidereal ? 0 : Astro.ayanamsa(cur.utc), sg = l => Math.floor(Astro.norm(l - off) / 30), signs = {};
+  for (const p of c.planets.slice(0, 7)) signs[p.name] = sg(p.lon);
+  signs.Rahu = sg(c.planets[10].lon); signs.Ketu = (signs.Rahu + 6) % 12;
+  const r = Astro.pitraDosha(signs, notime ? null : sg(c.asc.lon));
+  cur.pitra = r;
+  $('pdTitle').textContent = t('pd.t.' + r.level);
+  $('pdText').textContent = (r.level === 'none' ? t('pd.x.none') : r.found.length === 1 ? t('pd.x.one') : t('pd.x.many', {n:r.found.length}))
+    + (notime ? t('pd.notime') : '');
+  $('pdList').innerHTML = PD_ALL.map(k => { const f = r.found.find(x => x.k === k), skip = notime && !k.startsWith('pd.sun');
+    return `<div class="item"><b>${esc(f ? m(f) : t(k.startsWith('pd.lord') ? k + '.g' : k))}</b><span>${esc(t(f ? 'pd.present' : skip ? 'pd.skip' : 'pd.absent'))}</span></div>`; }).join('');
+}
+function yogaList(c, notime) {
+  const rows = Astro.yogas(Astro.yogaContext(c, cur.utc, notime));
+  cur.yogas = rows;
+  for (const [kind, title, list, pre] of [['yoga', 'ygTitle', 'ygList', 'yg'], ['dosha', 'odTitle', 'odList', 'od']]) {
+    const rs = rows.filter(r => r.kind === kind), on = rs.filter(r => r.status === 'present'), cx = rs.filter(r => r.status === 'cancelled');
+    const off = rs.filter(r => r.status === 'absent'), un = rs.filter(r => r.status === 'untested'), names = xs => ({join:', ', items:xs.map(r => r.name)});
+    $(title).textContent = (on.length ? t(pre + (on.length === 1 ? '.found1' : '.foundN'), {n:on.length}) : t(pre + '.none')) + (cx.length ? t('yl.cx', {n:cx.length}) : '');
+    $(list).innerHTML = on.concat(cx).map(r => `<div class="item"><b>${esc(T(r.name))}${r.status === 'cancelled' ? esc(t('yl.cxTag')) : ''}</b><span>${esc(m(r.why))}${r.cancel ? esc(t('yl.cancel', {x:r.cancel})) : ''}</span></div>`).join('')
+      + (off.length ? `<p class="note">${esc(t('yl.absent', {names:names(off)}))}</p>` : '')
+      + (un.length ? `<p class="note">${esc(t('yl.untested', {names:names(un)}))}</p>` : '')
+      + `<details><summary>${esc(t('yl.rules'))}</summary>${rs.map(r => `<p class="note"><b>${esc(t('yl.rule', {name:r.name}))}</b> ${esc(m(r.rule))}</p>`).join('')}</details>`;
+  }
+}
+function vedic(c, notime) {
+  mangal(c, notime);
+  yogaList(c, notime);
+  kaalSarp(c, notime);
+  pitra(c, notime);
+  sadeSati(c, notime);
+  dhaiya(c, notime);
+  kundli(c, notime);
+  kundli(c, notime, 'd9');
+  kundli(c, notime, 'moon');
+  const moon = c.planets[1], n = moon.nak, nowMs = Date.now();
+  $('nakName').textContent = T(n.name);
+  $('nakText').textContent = t('nak.x', {pada:n.pada, lord:n.lord, trait:K('nakt.' + n.i)}) + (notime ? t('nak.notime') : '');
+  $('nakMore').innerHTML = [['Sun', c.planets[0]]].concat(notime ? [] : [['Rising', c.asc]]).map(([k, p]) => `<div class="item"><b>${esc(t('nak.more', {k, nak:p.nak.name, pada:p.nak.pada}))}</b><span>${esc(t('nak.trait', {trait:K('nakt.' + p.nak.i)}))}</span></div>`).join('');
+  const sid = c.sidereal ? moon.lon : moon.lon - Astro.ayanamsa(cur.utc);
+  const ds = Astro.dashas(cur.utc, sid);
+  cur.dashas = ds;
+  const md = ds.find(d => +d.start <= nowMs && nowMs < +d.end), ad = md?.subs.find(d => +d.start <= nowMs && nowMs < +d.end);
+  const cls = d => +d.end <= nowMs ? ' past' : d === md || d === ad ? ' now top' : '';
+  $('dasaTitle').textContent = md ? t('ds.t', {md:md.lord, ad:ad.lord}) : t('ds.t0');
+  $('dasaBars').innerHTML = ds.map(d => `<div class="bar${cls(d)}"><span>${esc(T(d.lord))}</span><i style="width:${d.years / 20 * 100}%"></i><span>${d.start.getFullYear()}–${d.end.getFullYear()}</span></div>`).join('');
+  $('dasaBars').className = 'bars d';
+  if (md) {
+    $('subTitle').textContent = t('ds.sub', {lord:md.lord, themes:K('dasat.' + md.lord)});
+    const span = Math.max(...md.subs.map(s => s.end - s.start));
+    $('subBars').innerHTML = md.subs.map(s => `<div class="bar${cls(s)}"><span>${esc(T(s.lord))}</span><i style="width:${(s.end - s.start) / span * 100}%"></i><span>${esc(my(s.start))}</span></div>`).join('')
+      + `<p class="note">${esc(t('ds.now', {lord:ad.lord, themes:K('dasat.' + ad.lord), date:my(ad.end)}))}</p>`;
+  } else { $('subTitle').textContent = ''; $('subBars').innerHTML = ''; }
+  $('subBars').className = 'bars d';
+}
+
+// Kundli matching. The form is built in English with data-i keys; applyLang translates it like the static page.
+const SIDES = [['b_', 'm.bride'], ['g_', 'm.groom']];
+$('people').innerHTML = SIDES.map(([p, who]) => `<div class="person"><h3><span data-i="${who}">${te(who)}</span><button type="button" data-use="${p}" data-i="m.use">Use the chart above</button></h3>
+<label for="${p}date"><span data-i="f.date">Date of birth</span><input id="${p}date" type="date"></label>
+<label for="${p}time"><span data-i="f.time">Time of birth</span><input id="${p}time" type="time"></label>
+<label class="check" for="${p}notime"><input id="${p}notime" type="checkbox"> <span data-i="m.notime">Birth time unknown</span></label>
+<label for="${p}place"><span data-i="f.place">Place of birth</span><input id="${p}place" list="cityList" autocomplete="off" placeholder="Start typing a city" data-ip="f.placeH"></label>
+<button type="button" class="mapbtn" data-map="${p}" data-i="map.open">Pick on map</button>
+<details id="${p}manual"><summary data-i="f.manual">City not listed? Enter coordinates</summary><div class="row">
+<label for="${p}lat"><span data-i="f.lat">Latitude</span><input id="${p}lat" type="number" step="0.01" min="-90" max="90"></label>
+<label for="${p}lng"><span data-i="f.lng">Longitude</span><input id="${p}lng" type="number" step="0.01" min="-180" max="180"></label></div>
+<label for="${p}zone" style="margin-top:8px"><span data-i="f.zone">Time zone</span><select id="${p}zone">${$('zone').innerHTML}</select></label></details></div>`).join('');
+for (const [p] of SIDES) {
+  $(p + 'notime').onchange = () => { $(p + 'time').disabled = $(p + 'notime').checked; };
+  $(p + 'place').oninput = () => { const c = CITIES.find(c => label(c) === $(p + 'place').value); if (c) { $(p + 'lat').value = c[2]; $(p + 'lng').value = c[3]; $(p + 'zone').value = c[4]; } };
+}
+$('people').onclick = e => { const p = e.target.dataset?.use; if (p) write(read(), p); };
+
+// Map picker. World outline in map.js, equirectangular: x = lng + 180, y = 90 - lat, so a viewBox is a lat/lng window.
+// shortcut: Natural Earth 110m outline (coarse coastlines, ~100 km); the listed cities and editable fields give the precision.
+{
+  const D = $('mapD'), S = $('mapS'), NS = 'http://www.w3.org/2000/svg', MINW = 360 / 64;
+  let tgt = '', pin = null, vx = 0, vy = 0, vw = 360;
+  const grid = [...Array(11)].map((_, i) => `M${i * 36} 0V180`).join('') + [...Array(5)].map((_, i) => `M0 ${i * 36 + 18}H360`).join('');
+  S.innerHTML = `<path class="grid" d="${grid}"/><path class="land" d="${WORLD.land}"/><path class="bord" d="${WORLD.borders}"/>`
+    + CITIES.map(c => `<circle class="city" cx="${c[3] + 180}" cy="${90 - c[2]}"/>`).join('')
+    + `<g id="mapL">${CITIES.map(c => `<text x="${c[3] + 180}" y="${90 - c[2]}">${esc(c[0])}</text>`).join('')}</g><circle class="pin" id="mapP" r="0"/>`;
+  const px = () => vw / (S.getBoundingClientRect().width || 960); // map units per screen pixel
+  function view() {
+    vw = Math.min(360, Math.max(MINW, vw)); vx = Math.min(360 - vw, Math.max(0, vx)); vy = Math.min(180 - vw / 2, Math.max(0, vy));
+    S.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vw / 2}`);
+    const u = px();
+    for (const c of S.querySelectorAll('.city')) c.setAttribute('r', 2.5 * u);
+    const L = $('mapL'); L.style.display = vw <= 60 ? '' : 'none';
+    L.setAttribute('font-size', 12 * u); for (const tx of L.children) tx.setAttribute('dx', 5 * u), tx.setAttribute('dy', 4 * u);
+    $('mapP').setAttribute('r', pin ? 7 * u : 0);
+  }
+  const zoom = (f, mx = vx + vw / 2, my = vy + vw / 4) => { const nw = Math.min(360, Math.max(MINW, vw / f)); vx = mx - (mx - vx) * nw / vw; vy = my - (my - vy) * nw / vw; vw = nw; view(); };
+  const at = e => { const r = S.getBoundingClientRect(); return [vx + (e.clientX - r.left) / r.width * vw, vy + (e.clientY - r.top) / r.height * vw / 2]; };
+  const near = (la, lo) => { let b, bd = 1e9; for (const c of CITIES) { // haversine km
+    const RD = Math.PI / 180, p1 = la * RD, p2 = c[2] * RD, a = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin((c[3] - lo) * RD / 2) ** 2, dk = 12742 * Math.asin(Math.sqrt(a));
+    if (dk < bd) [b, bd] = [c, dk]; } return [b, bd]; };
+  const drop = (x, y) => pick(90 - y, x - 180);
+  function pick(la, lo, name = '') {
+    const lat = +la.toFixed(4), lng = +lo.toFixed(4), [c, km] = near(lat, lng);
+    pin = {lat, lng, c, name};
+    if (web) { (mk ||= LF.circleMarker([lat, lng], {radius:9, color:'#0B1226', weight:2, fillColor:'#5EEAD4', fillOpacity:1}).addTo(lm)).setLatLng([lat, lng]); }
+    else { $('mapP').setAttribute('cx', lng + 180); $('mapP').setAttribute('cy', 90 - lat); view(); }
+    $('mapAt').textContent = (name ? name + '. ' : '') + t('map.at', {lat, lng, city:label(c), km:Math.round(km)}) + ' ' + t('map.zone', {city:c[0]});
+    $('mapOk').disabled = false;
+  }
+  const shut = () => D.close ? D.close() : D.removeAttribute('open');
+  // Off claude.ai (GitHub Pages) the page may load outside tiles: a street map from OpenStreetMap through Leaflet, and place search
+  // from Nominatim. claude.ai blocks both, so there the drawn outline above is used; it is also the fallback if Leaflet fails to load.
+  let web = false, LF = null, lm = null, mk = null, lfTry = null;
+  const leaflet = () => lfTry ||= window.L ? Promise.resolve(window.L) : new Promise((ok, no) => {
+    const css = Object.assign(document.createElement('link'), {rel:'stylesheet', href:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', integrity:'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H', crossOrigin:''});
+    const js = Object.assign(document.createElement('script'), {src:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', integrity:'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH', crossOrigin:''});
+    js.onload = () => ok(window.L); js.onerror = no; setTimeout(no, 10000); document.head.append(css, js);
+  });
+  async function mode() {
+    if (!window.claude?.use && !lm) try {
+      LF = await leaflet(); web = true;
+      lm = LF.map('mapW', {worldCopyJump:true}).setView([22, 80], 4);
+      LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(lm);
+      lm.on('click', e => pick(e.latlng.lat, e.latlng.lng));
+    } catch (e) { web = false; }
+    $('mapW').hidden = $('mapF').hidden = !web; S.style.display = $('mapZ').style.display = web ? 'none' : '';
+    $('mapHelp').textContent = t(web ? 'map.helpW' : 'map.help');
+  }
+  document.addEventListener('click', async e => { const b = e.target.closest?.('[data-map]'); if (!b) return;
+    tgt = b.dataset.map; pin = null; $('mapOk').disabled = true; $('mapAt').textContent = t('map.none'); $('mapR').textContent = '';
+    if (mk) { mk.remove(); mk = null; }
+    const la = parseFloat($(tgt + 'lat').value), lo = parseFloat($(tgt + 'lng').value), has = Math.abs(la) <= 90 && Math.abs(lo) <= 180;
+    D.showModal ? D.showModal() : D.setAttribute('open', '');
+    await mode();
+    if (web) { lm.invalidateSize(); if (has) lm.setView([la, lo], 11); $('mapQ').focus(); return; }
+    if (has) { vw = 45; vx = lo + 180 - vw / 2; vy = 90 - la - vw / 4; } else { vw = 360; vx = vy = 0; }
+    view(); });
+  $('mapF').addEventListener('submit', async e => { e.preventDefault();
+    const q = $('mapQ').value.trim(), R = $('mapR'); if (!q) return; R.textContent = '…';
+    try { // Nominatim usage policy: searches only on submit, one at a time
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=${encodeURIComponent(q)}&accept-language=${I18N.lang}`);
+      if (!r.ok) throw new Error(r.status);
+      const rs = await r.json(); R.textContent = '';
+      if (!rs.length) { R.textContent = t('map.nores'); return; }
+      for (const x of rs) { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.display_name;
+        b.onclick = () => { const la = +x.lat, lo = +x.lon; lm.setView([la, lo], 12); pick(la, lo, x.name || x.display_name.split(',')[0]); R.textContent = ''; };
+        R.append(b); }
+    } catch (err) { R.textContent = t('map.qfail'); } });
+  $('mapNo').onclick = shut;
+  $('mapOk').onclick = () => { if (!pin) return;
+    $(tgt + 'place').value = pin.name ? `${pin.name} (${pin.lat}, ${pin.lng})` : `${pin.lat}, ${pin.lng}`; // never matches a listed city, so read() keeps the pin
+    $(tgt + 'lat').value = pin.lat; $(tgt + 'lng').value = pin.lng; $(tgt + 'zone').value = pin.c[4];
+    $(tgt + 'manual').open = true; shut(); $(tgt + 'place').focus(); };
+  $('mapIn').onclick = () => zoom(2); $('mapOut').onclick = () => zoom(.5);
+  const pts = new Map(); let moved = 0, pinch = 0;
+  S.addEventListener('pointerdown', e => { S.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; pinch = 0; });
+  S.addEventListener('pointermove', e => { const o = pts.get(e.pointerId); if (!o) return;
+    if (pts.size === 1) { const u = px(); vx -= (e.clientX - o[0]) * u; vy -= (e.clientY - o[1]) * u; moved += Math.abs(e.clientX - o[0]) + Math.abs(e.clientY - o[1]); pts.set(e.pointerId, [e.clientX, e.clientY]); view(); return; }
+    pts.set(e.pointerId, [e.clientX, e.clientY]); const [a, b] = [...pts.values()], dd = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) zoom(dd / pinch, ...at({clientX:(a[0] + b[0]) / 2, clientY:(a[1] + b[1]) / 2})); pinch = dd; moved = 99; });
+  const up = e => { if (pts.size === 1 && moved < 6 && e.type === 'pointerup') drop(...at(e)); pts.delete(e.pointerId); };
+  S.addEventListener('pointerup', up); S.addEventListener('pointercancel', up);
+  S.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .002), ...at(e)); }, {passive:false});
+  S.onkeydown = e => { const k = e.key, s = vw / 10;
+    if (k === 'ArrowLeft') vx -= s; else if (k === 'ArrowRight') vx += s; else if (k === 'ArrowUp') vy -= s; else if (k === 'ArrowDown') vy += s;
+    else if (k === '+' || k === '=') return zoom(2), e.preventDefault(); else if (k === '-') return zoom(.5), e.preventDefault();
+    else if (k === 'Enter' || k === ' ') return drop(vx + vw / 2, vy + vw / 4), e.preventDefault(); else return;
+    e.preventDefault(); view(); };
+}
+
+let lastMatch = null;
+const isManglik = mg => mg.level === 'full' || mg.level === 'mild';
+function match(sample) {
+  const people = [];
+  for (const [p, who] of SIDES) {
+    const v = read(p), utc = birthUtc(v);
+    if (typeof utc === 'string') return t('m.err', {who:K(who), msg:utc});
+    const c = Astro.chart(utc, v.lat, v.lng, true), P = c.planets;
+    const refs = v.notime ? {} : {Lagna:c.asc.sign};
+    Object.assign(refs, {Moon:P[1].sign, Venus:P[3].sign});
+    people.push({v, moon:P[1], mang:Astro.manglik(P[4].sign, P[5].sign, refs)});
+  }
+  const [b, g] = people, r = Astro.gunaMilan(b.moon.lon, g.moon.lon), tot = r.total;
+  $('mWho').textContent = (sample ? t('m.sample') : '') + t('m.who', {bn:b.moon.nak.name, bs:S[b.moon.sign], gn:g.moon.nak.name, gs:S[g.moon.sign]});
+  $('mTotal').textContent = t('m.total', {t:tot % 1 ? tot.toFixed(1) : tot});
+  $('mVerdict').textContent = t(tot < 18 ? 'm.v.low' : tot < 25 ? 'm.v.ok' : tot < 33 ? 'm.v.good' : 'm.v.great');
+  // Flags are [heading key, message] so they render in any language, and in English for the prompt.
+  const flags = [];
+  if (!r.rows[7].score) flags.push(['m.f.nadi', K('m.f.nadi.x', {nadi:r.rows[7].bride})]);
+  if (!r.rows[6].score) flags.push(['m.f.bhakoot', K('m.f.bhakoot.x', {a:r.signDistance, b:(14 - r.signDistance) % 12 || 12})]);
+  const mb = isManglik(b.mang), mgk = isManglik(g.mang), ml = x => K('mang.' + x.level + '.t');
+  flags.push(['m.f.mang', K(mb === mgk ? 'm.f.mang.bal' : 'm.f.mang.mis', {b:ml(b.mang), g:ml(g.mang)})]);
+  if (b.v.notime || g.v.notime) flags.push(['m.f.notime', K('m.f.notime.x')]);
+  lastMatch = {r, b, g, flags, sample:!!sample};
+  $('mFlags').innerHTML = flags.map(([h, x]) => `<div class="item"><b>${esc(t(h))}</b><span>${esc(m(x))}</span></div>`).join('');
+  $('kootas').innerHTML = r.rows.map(k => `<div class="koota"><b>${esc(T(k.name))}</b><i class="${k.score ? '' : 'zero'}" style="width:${k.score / k.max * 100}%"></i><em>${esc(t('k.score', {s:k.score, m:k.max}))}</em><span>${esc(t('k.line', {about:K('k.about.' + k.name), b:k.bride, g:k.groom}))}</span></div>`).join('');
+  return '';
+}
+const MKEY = 'astro.match.v1';
+$('mf').onsubmit = e => {
+  e.preventDefault();
+  const msg = match();
+  $('mErr').textContent = msg;
+  if (!msg) try { localStorage.setItem(MKEY, JSON.stringify({b:read('b_'), g:read('g_')})); } catch (x) {}
+};
+
+const KEY = 'astro.v1';
+$('f').onsubmit = e => {
+  e.preventDefault();
+  const v = read(), msg = run(v);
+  $('err').textContent = msg;
+  if (!msg) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (x) {} $('reading').textContent = ''; }
+};
+
+// Language. Static texts carry data-i (text), data-ia (aria-label) or data-ip (placeholder) keys;
+// their English is read from the page itself, so the HTML stays the single English source for them.
+const READY = ['en', 'hi', 'bn', 'mr', 'ta']; // languages whose lang/<code>.js is written; the switch offers only these
+const LKEY = 'astro.lang';
+for (const [a, prop] of [['i', 'textContent'], ['ia', 'aria-label'], ['ip', 'placeholder']])
+  for (const el of document.querySelectorAll(`[data-${a}]`)) {
+    const k = el.dataset[a]; if (!(k in L10N.en.t)) L10N.en.t[k] = prop === 'textContent' ? el.textContent : el.getAttribute(prop);
+  }
+L10N.en.t['app.title'] = document.title;
+$('lang').innerHTML = I18N.LANGS.filter(([c]) => READY.includes(c)).map(([c, n]) => `<option value="${c}" lang="${c}">${n}</option>`).join('');
+function loadLang(code) {
+  return new Promise((ok, no) => {
+    if (code === 'en' || L10N[code]) return ok();
+    const s = document.createElement('script'); s.src = `lang/${code}.js`; s.onload = ok; s.onerror = no; document.head.append(s);
+  });
+}
+function applyLang() {
+  const L = I18N.L(), root = document.documentElement;
+  root.lang = I18N.lang;
+  if (L.font && !$('font-' + I18N.lang)) { // each script's Noto faces load only when that language is picked
+    const l = document.createElement('link'); l.id = 'font-' + I18N.lang; l.rel = 'stylesheet';
+    l.href = `https://fonts.googleapis.com/css2?family=${[L.font + ':wght@400;600', L.serif + ':wght@500;600'].map(f => f.replace(/ /g, '+')).join('&family=')}&display=swap`;
+    document.head.append(l);
+  }
+  root.style.setProperty('--sans', L.font ? `'${L.font}',Inter,system-ui,sans-serif` : 'Inter,system-ui,sans-serif');
+  root.style.setProperty('--serif', L.serif ? `'${L.serif}','Playfair Display',Georgia,serif` : "'Playfair Display',Georgia,serif");
+  for (const el of document.querySelectorAll('[data-i]')) el.textContent = t(el.dataset.i);
+  for (const el of document.querySelectorAll('[data-ia]')) el.setAttribute('aria-label', t(el.dataset.ia));
+  for (const el of document.querySelectorAll('[data-ip]')) el.setAttribute('placeholder', t(el.dataset.ip));
+  document.title = t('app.title');
+  $('lang').value = I18N.lang;
+}
+// Native digits: every text node outside the zone list follows the language, so numbers printed anywhere convert,
+// including ones set later (errors, the reading). Form values stay Latin; D1 and D9 keep theirs as chart names.
+function nativeDigits() {
+  const dg = I18N.L().digits; if (!dg) return;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement?.closest('option,script,style') ? 2 : 1});
+  for (let n; (n = w.nextNode());) { const v = n.nodeValue.replace(/(?<!D\d*)[0-9]/g, x => dg[x]); if (v !== n.nodeValue) n.nodeValue = v; }
+}
+new MutationObserver(nativeDigits).observe(document.body, {subtree:true, childList:true, characterData:true});
+async function setLang(code) {
+  try { await loadLang(code); } catch (e) { code = 'en'; }
+  I18N.set(code);
+  applyLang();
+  try { localStorage.setItem(LKEY, I18N.lang); } catch (e) {}
+}
+$('lang').onchange = async () => {
+  await setLang($('lang').value);
+  if (cur) $('err').textContent = run(cur.v, cur.sample);
+  // shortcut: the match re-reads the form, so unsubmitted edits there show up; fine for a language switch.
+  if (lastMatch) $('mErr').textContent = match(lastMatch.sample);
+  $('reading').textContent = '';
+};
+
+function start() {
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+const demo = {date:'1995-01-01', time:'06:30', notime:false, place:'Kolkata, India', lat:22.57, lng:88.36, zone:'Asia/Kolkata', zod:'t'};
+write(saved || demo);
+run(saved || demo, !saved);
+let msaved = null;
+try { msaved = JSON.parse(localStorage.getItem(MKEY)); } catch (e) {}
+write(msaved?.b || demo, 'b_');
+write(msaved?.g || {date:'1992-08-15', time:'10:15', notime:false, place:'Delhi, India', lat:28.61, lng:77.21, zone:'Asia/Kolkata'}, 'g_');
+match(!msaved);
+}
+let savedLang = 'en';
+try { savedLang = localStorage.getItem(LKEY) || 'en'; } catch (e) {}
+if (!READY.includes(savedLang) || savedLang === 'en') { applyLang(); start(); } else setLang(savedLang).then(start);
+
+// Optional: Claude writes a full reading. The prompt is English; for another language Claude is told to write in it.
+let ctl = null;
+(window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).then(sample => {
+  if (!sample) return;
+  $('ai').hidden = $('aiLink').hidden = false;
+  $('askBtn').onclick = async () => {
+    if (!cur) return;
+    ctl?.abort(); ctl = new AbortController();
+    const {v, natal, now} = cur, out = $('reading');
+    const line = p => `${p.name}: ${dm(p.deg)} ${S[p.sign]}${p.retro && p.name !== 'North Node' ? ' retrograde' : ''}${v.notime ? '' : `, house ${p.house}`}`;
+    const chart = natal.planets.map(line).join('\n') + (v.notime ? '\nBirth time unknown: no rising sign or houses.' : `\nAscendant: ${dm(natal.asc.deg)} ${S[natal.asc.sign]}\nMidheaven: ${dm(natal.mc.deg)} ${S[natal.mc.sign]}`);
+    const trans = cur.transits.map(a => `Transiting ${a.p.name} ${a.type} natal ${a.q.name} (orb ${a.orb.toFixed(1)}°)`).join('\n') || 'none close';
+    const yr = new Date().getFullYear(), nowMs = Date.now();
+    const md = cur.dashas.find(d => +d.start <= nowMs && nowMs < +d.end), ad = md?.subs.find(d => +d.start <= nowMs && nowMs < +d.end);
+    const off = natal.sidereal ? 0 : Astro.ayanamsa(cur.utc), nv = l => S[Astro.navamsa(l - off)], nd = natal.planets[10];
+    const d9 = natal.planets.filter(p => KAB[p.name]).map(p => `${p.name} ${nv(p.lon)}`).concat([`Rahu ${nv(nd.lon)}`, `Ketu ${nv(nd.lon + 180)}`]).join(', ');
+    // Vargottama: same sidereal sign in D1 and D9. Worked out here because the D1 above may be tropical.
+    const varg = natal.planets.filter(p => KAB[p.name]).concat(v.notime ? [] : [Object.assign({name:'Lagna'}, natal.asc)]).filter(p => Math.floor(Astro.norm(p.lon - off) / 30) === Astro.navamsa(p.lon - off)).map(p => p.name);
+    const d9Line = `Navamsa (D9) signs: ${v.notime ? '' : `Navamsa Lagna ${nv(natal.asc.lon)}, `}${d9}. Vargottama (same sidereal sign in D1 and D9): ${varg.join(', ') || 'none'}.${v.notime ? ' Birth time unknown, so treat the D9 as approximate.' : ''}`;
+    const mg = cur.manglik, mangLine = `Manglik dosha: ${te('mang.' + mg.level + '.t')} (${mg.checks.map(k => `Mars ${ord(k.house)} from ${k.from}`).join(', ')}${mg.cancels.length ? `; cancelled because ${mg.cancels.map(me).join(' and ')}` : ''}).`;
+    // The match goes in only once the viewer has matched a pair of their own, not the sample.
+    const M = lastMatch && !lastMatch.sample ? lastMatch : null;
+    const same = (a, b) => a.date === b.date && a.time === b.time && a.notime === b.notime && a.place === b.place;
+    const whose = M ? (same(M.b.v, v) ? ' The birth chart above is the bride\'s.' : same(M.g.v, v) ? ' The birth chart above is the groom\'s.' : ' Neither person is the birth chart above.') : '';
+    const matchLine = M ? `\nKundli matching (Ashtakoota Guna Milan) for a bride with ${M.b.moon.nak.name} Moon in ${S[M.b.moon.sign]} and a groom with ${M.g.moon.nak.name} Moon in ${S[M.g.moon.sign]}: ${M.r.total} of 36 (${M.r.rows.map(k => `${k.name} ${k.score}/${k.max}`).join(', ')}). ${M.flags.map(([h, x]) => `${te(h)}: ${me(x)}`).join(' ')}${whose}` : '';
+    const ss = cur.sadeSati, ssLine = `\nSade Sati: ${ss.p ? `in progress, ${te('ss.' + ss.ph.phase + '.n')}, until ${myEn(ss.p.end)}` : ss.next ? `not now; next from ${myEn(ss.next.start)} to ${myEn(ss.next.end)}` : 'none ahead'}.`;
+    const dh = cur.dhaiya, dhLine = `\nDhaiya: ${dh.p ? `in progress, ${DHN[dh.p.phases[0].phase]}, until ${myEn(dh.p.end)}` : dh.next ? `not now; next ${DHN[dh.next.phases[0].phase]} from ${myEn(dh.next.start)} to ${myEn(dh.next.end)}` : 'none ahead'}.`;
+    const ks = cur.kaalSarp, ksLine = `\nKaal Sarp dosha: ${ks.level === 'none' ? 'none' : `${ks.level}${ks.type ? `, ${ks.type} type (Rahu in house ${ks.rahuHouse})` : ''}${ks.outside.length ? `, ${ks.outside[0]} outside the axis` : ''}`}.`;
+    const pd = cur.pitra, pdLine = `\nPitra dosha: ${pd.level === 'none' ? 'none' : `${pd.level} (${pd.found.map(me).join(', ')})`}.`;
+    const yl = (kind, st) => cur.yogas.filter(r => r.kind === kind && r.status === st).map(r => `${r.name} (${me(r.why)}${r.cancel ? ` Cancelled: ${me(r.cancel)}` : ''})`).join('; ') || 'none';
+    const ygLine = `\nYogas present: ${yl('yoga', 'present')}.\nOther doshas present: ${yl('dosha', 'present')}. Cancelled: ${yl('dosha', 'cancelled')}.`;
+    const vedicLine = `Moon nakshatra: ${natal.planets[1].nak.name} pada ${natal.planets[1].nak.pada}.` + (md ? ` Current Vimshottari period: ${md.lord} mahadasha (${md.start.getFullYear()}–${md.end.getFullYear()}), ${ad.lord} antardasha until ${myEn(ad.end)}.` : '');
+    const L = I18N.L();
+    const langLine = I18N.lang === 'en' ? '' : `\n\nWrite the whole reading in ${L.english} (${L.name}), in natural, everyday ${L.english} as a native speaker would write it, in its own script. Use these headings, in this order, in place of the English ones: ${t('rd.h', {yr}).split('|').slice(0, M ? 6 : 5).join(' | ')}. Planet, sign, nakshatra, yoga and dosha names may follow common ${L.english} usage.`;
+    const prompt = `You are a warm, perceptive astrologer. Write a personal reading for this ${natal.sidereal ? 'Vedic sidereal (Lahiri)' : 'Western tropical'} birth chart. Whole-sign houses.\n\nBirth chart:\n${chart}\n${vedicLine}\n${d9Line}\n${mangLine}${ksLine}${pdLine}${ygLine}${ssLine}${dhLine}${matchLine}\n\nToday is ${new Date().toDateString()}. Current transits to the chart:\n${trans}\nTransiting Jupiter is in ${S[now.planets[5].sign]}, Saturn in ${S[now.planets[6].sign]}.\n\nWrite about ${M ? 700 : 550} words in ${M ? 'six' : 'five'} sections with these headings, each on its own line starting with "## ": Personality, Love and relationships, Career and money, The year ahead (${yr}), This month${M ? ', Kundli match' : ''}.${M ? ' In Kundli match, explain what the total means, the strongest and weakest kootas, any Nadi or Bhakoot dosha and the Manglik comparison, in a balanced way: a score guides a decision and does not settle it.' : ''} Refer to specific placements by name, and use the nakshatra, current dasha, Sade Sati and Dhaiya status in the year ahead and this month. In Love and relationships, draw on the Navamsa (D9): its Lagna, Venus, and any vargottama planets listed (they are strengthened), and mention the Manglik, Kaal Sarp and Pitra dosha results plainly and without alarm. Weave the yogas and other doshas listed into the sections they suit (Raja and Mahapurusha yogas into career, for example), as balance rather than a list of afflictions. Be concrete and kind; make clear predictions as astrology would, without hedging every sentence. Plain text only: no bold, bullets or other markdown besides the headings. No closing disclaimer.${langLine}`;
+    $('askBtn').disabled = true;
+    out.textContent = t('rd.wait');
+    const show = text => { out.replaceChildren(...text.split('\n').filter(l => l.trim()).map(l => { const el = document.createElement(l.startsWith('## ') ? 'h3' : 'p'); el.textContent = l.replace(/^## /, '').replace(/\*\*/g, ''); return el; })); };
+    try {
+      const r = await sample(prompt, {signal:ctl.signal, onText:({text}) => show(text)});
+      show(r.text);
+    } catch (e) {
+      if (e?.code === 'not_granted') { $('ai').hidden = $('aiLink').hidden = true; }
+      else if (e?.name !== 'AbortError') out.textContent = t(e?.code === 'rate_limited' ? 'rd.rate' : 'rd.fail');
+    } finally { $('askBtn').disabled = false; }
+  };
+});
+}
+</script>
+</body>
+</html>
