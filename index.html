@@ -6,13 +6,14 @@
 <title>Birth chart reader</title>
 <meta name="claude:search" content="An astrology birth chart calculator and horoscope generator. Enter a date, time and place of birth for a drawn zodiac wheel, Sun, Moon and rising signs, houses and today's transits, plus Vedic astrology: North Indian kundli charts (Rashi, Navamsa, Chandra), nakshatras, Vimshottari dashas, dosha and yoga checks such as Manglik, Kaal Sarp and Sade Sati, and two-person kundli matching (Guna Milan). Western tropical or Vedic sidereal zodiac, with an optional written reading by Claude.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;600&family=Noto+Sans+Symbols+2&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;600&family=Noto+Sans+Symbols+2&display=swap">
 <style>
-/* Night indigo + violet (ui-ux-pro-max "astrology mystical night sky"), Playfair Display + Inter. One dark palette in both themes: a night subject. */
-:root{color-scheme:dark;--bg:#0F172A;--band:#131936;--panel:#192134;--line:#2A3552;--ink:#F8FAFC;--mute:#94A3B8;--acc:#C4B5FD;--soft:#A5B4FC;--warn:#F87171;--btn:#7C3AED;--btn2:#6D28D9;--hi:rgba(167,139,250,.16);--asc:#5EEAD4;--sans:Inter,system-ui,sans-serif;--serif:'Playfair Display',Georgia,serif}
+/* Night indigo with marigold and vermilion, from Indian astrology's own colours; Fraunces + Inter, Tiro serifs for Indian scripts.
+   One dark palette in both themes: a night subject. Planets carry their Navagraha colours (PC in the script). */
+:root{color-scheme:dark;--bg:#0D1130;--band:#121840;--panel:#19204C;--line:#2D3670;--ink:#F8F3E8;--mute:#ADB2D0;--acc:#F7B538;--soft:#F2CE8C;--warn:#FF6A4D;--btn:#F2A33A;--btn2:#F7B95E;--hi:rgba(247,181,56,.15);--asc:#5EEAD4;--sans:Inter,system-ui,sans-serif;--serif:Fraunces,Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
 h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.1;margin:0}
 h1{font-size:clamp(36px,5.4vw,56px);line-height:1.04;max-width:16ch}
@@ -20,7 +21,7 @@ h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:6px}
 h3{font-size:22px}
 p{margin:0}
 a{color:inherit}
-nav{position:relative;z-index:5;display:flex;align-items:center;gap:8px 20px;background:rgba(15,23,42,.92);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+nav{position:relative;z-index:5;display:flex;align-items:center;gap:8px 20px;background:rgba(13,17,48,.94);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
 nav b{font:500 19px var(--serif);white-space:nowrap;margin-right:auto}
 nav .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav .scroll a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 12px;color:var(--mute);text-decoration:none;font-size:15px;border-radius:8px;transition:color .2s}
@@ -46,17 +47,17 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 input:disabled{opacity:.5}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .check{display:flex;align-items:center;gap:10px;font-weight:400;color:var(--mute);cursor:pointer}
-.check input{width:22px;min-height:22px;accent-color:var(--btn)}
+.check input{width:22px;min-height:22px;accent-color:var(--acc)}
 fieldset{border:0;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap}
 legend{font-weight:600;font-size:15px;margin-bottom:6px}
 fieldset label{display:flex;align-items:center;gap:8px;font-weight:400;border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:48px;cursor:pointer;flex:1 1 140px;transition:border-color .2s,background-color .2s}
-fieldset input{width:18px;min-height:18px;accent-color:var(--btn)}
+fieldset input{width:18px;min-height:18px;accent-color:var(--acc)}
 fieldset label:has(input:checked){border-color:var(--acc);background:var(--hi)}
 details summary{cursor:pointer;color:var(--soft);min-height:44px;display:flex;align-items:center}
 details .row{margin-top:8px}
 .mapbtn{margin-top:8px}
 #mapD{width:min(960px,96vw);max-width:none;max-height:96vh;padding:clamp(14px,2vw,22px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px}
-#mapD::backdrop{background:rgba(2,6,23,.72)}
+#mapD::backdrop{background:rgba(5,7,24,.75)}
 #mapD h2{margin:0 0 4px;font-size:clamp(20px,3vw,26px)}
 #mapS{display:block;width:100%;aspect-ratio:2/1;max-height:62vh;background:#0B1226;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair}
 #mapS:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -70,7 +71,7 @@ details .row{margin-top:8px}
 .mapr{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.mapr button{text-align:left;min-height:44px;width:100%}.mapr:empty{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #mapZ{display:contents}.mapbar button{width:auto;flex:0 0 auto;padding:8px 16px}.mapbar .z{width:48px;padding:0}.mapbar #mapAt{flex:1 1 240px;margin:0}
-.go{background:var(--btn);color:#fff;border:0;font-weight:600;cursor:pointer}
+.go{background:var(--btn);color:#1A1204;border:0;font-weight:600;cursor:pointer}
 .go:hover{background:var(--btn2)}
 .go:disabled{opacity:.6;cursor:progress}
 .err{color:var(--warn);min-height:1.5em;font-size:15px}
@@ -128,6 +129,34 @@ td small{color:var(--mute);font-size:13px}
 #reading h3{margin-top:12px;color:var(--acc)}
 #askBtn{width:auto;padding-inline:26px;margin-top:18px}
 footer{color:var(--mute);font-size:14px}
+/* Birth sky panorama */
+.sky{margin:26px 0 0;display:grid;gap:8px}
+#sky{display:block;width:100%;height:clamp(190px,24vw,300px);border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+#sky text{font-family:var(--sans)}
+.sky + .hero{margin-top:26px}
+/* Wheel motion: planets glide into place on each new chart */
+.pl{transform-box:view-box;transform-origin:200px 200px;animation:glide 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes glide{from{transform:rotate(-50deg);opacity:0}}
+.ghost{width:auto;justify-self:center;background:none;border-color:var(--acc);color:var(--acc);font-weight:600;cursor:pointer;padding:8px 20px}
+.ghost:hover{background:var(--hi)}
+/* Life ribbon */
+.ribbon{display:grid;gap:6px;margin-top:18px}
+.rt{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center}
+.rt>span{font-size:14px;color:var(--mute)}
+.rt>div{position:relative;height:32px;background:var(--bg);border-radius:8px;overflow:hidden}
+.rt.thin>div{height:14px;border-radius:5px}
+.rt i{position:absolute;top:0;bottom:0;font-style:normal}
+.rt .md{display:flex;align-items:center;padding-left:6px;color:#0D1130;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;box-shadow:inset -1px 0 0 var(--bg)}
+.rt .ss{background:#5B7BFF}.rt .dh{background:#9DB0FF}
+.rt u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--acc)}
+.rt.ax>div,.rt.nw>div{background:none;overflow:visible;height:20px}
+.rt.ax b,.rt.nw em{position:absolute;top:0;font-size:12px;font-weight:400;color:var(--mute);transform:translateX(-50%);white-space:nowrap;font-style:normal}
+.rt.ax b:first-child{transform:none}.rt.ax b:last-child{transform:translateX(-100%)}
+.rt.nw em{color:var(--acc);font-weight:600;font-size:13px}
+/* Match ring */
+.mhead{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#ring{width:150px;height:150px;flex:none}
+.koota b s{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:baseline}
 @media(max-width:600px){table{font-size:14px}}
 </style>
 </head>
@@ -138,6 +167,7 @@ footer{color:var(--mute);font-size:14px}
 <div class="wrap">
 <h1 data-i="hero.h1">Your sky at the moment you were born</h1>
 <p data-i="hero.lede" class="lede">Enter your birth date, time and place. The planets are computed from astronomical data for that exact minute and spot on Earth, then read the way astrologers read them.</p>
+<figure class="sky"><svg id="sky" role="img" aria-label="The sky over the birthplace at the moment of birth" data-ia="sky.a"></svg><figcaption class="note" id="skyCap"></figcaption></figure>
 <div class="hero">
 <form id="f" novalidate>
 <label for="date"><span data-i="f.date">Date of birth</span><input id="date" type="date" required></label>
@@ -166,6 +196,7 @@ footer{color:var(--mute);font-size:14px}
 <div class="wheel">
 <svg id="wheel" viewBox="0 0 400 400" role="img" aria-label="Birth chart wheel" data-ia="f.wheelA"></svg>
 <p class="note" id="who"></p>
+<button type="button" id="cardBtn" class="ghost" data-i="card.go" hidden>Save chart card</button>
 </div>
 </div>
 </div>
@@ -216,6 +247,9 @@ footer{color:var(--mute);font-size:14px}
 <figcaption class="note" id="cCap"></figcaption>
 </figure>
 </div>
+<h3 data-i="rb.h" style="margin-top:clamp(28px,4vw,44px)">Your life at a glance</h3>
+<p data-i="rb.lede" class="note" style="margin-top:6px">Mahadashas from birth to age 100, with the years Saturn brings Sade Sati and Dhaiya.</p>
+<div class="ribbon" id="ribbon"></div>
 <div class="cols">
 <div>
 <p data-i="v.mang" class="kicker">Manglik dosha</p>
@@ -315,7 +349,7 @@ footer{color:var(--mute);font-size:14px}
 <div class="cols" id="mOut">
 <div>
 <p class="kicker" id="mWho"></p>
-<p class="big" id="mTotal"></p>
+<div class="mhead"><svg id="ring" viewBox="0 0 200 200" role="img"></svg><p class="big" id="mTotal"></p></div>
 <p id="mVerdict"></p>
 <div class="list" id="mFlags"></div>
 </div>
@@ -363,6 +397,7 @@ footer{color:var(--mute);font-size:14px}
 <script src="astro.js"></script>
 <script src="cities.js"></script>
 <script src="map.js"></script>
+<script src="sky.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -371,6 +406,10 @@ const VS = '︎';
 const SG = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
 const PG = {Sun:'☉',Moon:'☽',Mercury:'☿',Venus:'♀',Mars:'♂',Jupiter:'♃',Saturn:'♄',Uranus:'♅',Neptune:'♆',Pluto:'♇','North Node':'☊',Ascendant:'AC',Midheaven:'MC'};
 const EL = ['Fire','Earth','Air','Water'];
+// Navagraha colours: PC fills dots, bars and swatches; PT is the same hue lifted for text on the night background.
+const PC = {Sun:'#F0743E', Moon:'#E6EBF2', Mars:'#FF5A4E', Mercury:'#4CC38A', Jupiter:'#F7C843', Venus:'#EFE6FF', Saturn:'#5B7BFF', Rahu:'#8B93A6', Ketu:'#B49A86', 'North Node':'#8B93A6'};
+const PT = {...PC, Saturn:'#9DB0FF', Rahu:'#BCC2D2', 'North Node':'#BCC2D2'};
+const pcol = n => PT[n] || 'var(--ink)';
 // Text goes through I18N: t() for sentences, T() for names (planets, signs, nakshatras…), m() for what astro.js returns.
 // The Claude prompt is always built in English with te()/me().
 const {t, te, m, me} = I18N, T = I18N.term, AB = I18N.ab, K = (k, p) => ({k, p});
@@ -427,6 +466,7 @@ function run(v, sample) {
   const now = Astro.chart(new Date(), v.lat, v.lng, sid);
   cur = {v, natal, now, utc, sample};
   draw(natal, v.notime);
+  sky();
   const when = new Date(y, mo - 1, d).toLocaleDateString(I18N.locale(), {day:'numeric', month:'long', year:'numeric'});
   $('who').textContent = (sample ? t('who.sample') : '') + t(v.notime ? 'who.notime' : 'who', {when, time:v.time, place:v.place || `${v.lat}, ${v.lng}`, zod:K(sid ? 'zod.s' : 'zod.t')});
   render(natal, now, v.notime);
@@ -461,14 +501,61 @@ function draw(c, notime) {
   // Spread glyphs that would overlap, keeping each tick at its true degree.
   const list = c.planets.map(p => ({p, d:p.lon})).sort((a, b) => a.d - b.d);
   for (let k = 0; k < 4; k++) for (let i = 0; i < list.length; i++) { const a = list[i], b = list[(i + 1) % list.length], gap = Astro.norm(b.d - a.d); if (gap < 9) { a.d -= (9 - gap) / 2; b.d += (9 - gap) / 2; } }
+  s += '<g class="pl">';
   for (const {p, d} of list) {
     const [t1,t2] = P(p.lon, 136), [t3,t4] = P(p.lon, 128), [x,y] = P(d, 114);
     s += `<line x1="${t1}" y1="${t2}" x2="${t3}" y2="${t4}" stroke="var(--ink)"/>`;
-    s += `<text x="${x}" y="${y}" font-size="16" fill="${p.name === 'Sun' || p.name === 'Moon' ? 'var(--acc)' : 'var(--ink)'}" text-anchor="middle" dominant-baseline="central" font-family="'Noto Sans Symbols 2',sans-serif"><title>${esc(T(p.name))} ${dm(p.deg)} ${esc(T(S[p.sign]))}</title>${PG[p.name]}${VS}</text>`;
+    s += `<text x="${x}" y="${y}" font-size="16" fill="${pcol(p.name)}" text-anchor="middle" dominant-baseline="central" font-family="'Noto Sans Symbols 2',sans-serif"><title>${esc(T(p.name))} ${dm(p.deg)} ${esc(T(S[p.sign]))}</title>${PG[p.name]}${VS}</text>`;
   }
+  s += '</g>';
   if (!notime) { const [x, y] = P(c.asc.lon, 72); s += `<text x="${x + 6}" y="${y - 8}" font-size="11" font-weight="600" fill="var(--asc)">${esc(AB('Asc'))}</text>`; }
   $('wheel').innerHTML = s;
 }
+
+// Birth sky: the real sky over the birthplace at the birth minute, as a panorama with the horizon along the foot.
+// Stars and planets go through the same alt/az sum, from J2000 RA/Dec, so the planets sit among the right stars in either zodiac.
+const COMPASS = [[0, 'sky.N'], [90, 'sky.E'], [180, 'sky.S'], [270, 'sky.W']];
+function sky() {
+  if (!cur) return;
+  const {utc, v} = cur, svg = $('sky'), W = svg.clientWidth || 1200, H = svg.clientHeight || 280, RD = Math.PI / 180;
+  const lst = Astronomy.SiderealTime(utc) * 15 + v.lng, sf = Math.sin(v.lat * RD), cf = Math.cos(v.lat * RD);
+  const hz = (ra, dec) => { const h = (lst - ra) * RD, d = dec * RD;
+    const alt = Math.asin(sf * Math.sin(d) + cf * Math.cos(d) * Math.cos(h));
+    const az = Math.atan2(-Math.cos(d) * Math.sin(h), Math.sin(d) * cf - Math.cos(d) * Math.cos(h) * sf);
+    return [(az / RD + 360) % 360, alt / RD]; };
+  const obs = new Astronomy.Observer(v.lat, v.lng, 0);
+  const pl = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].map(n => { const e = Astronomy.Equator(n, utc, obs, false, true); return {n, h:hz(e.ra * 15, e.dec)}; });
+  const up = pl.filter(p => p.h[1] > 0), sunAlt = pl[0].h[1];
+  // Face the planets that are up (circular mean of their azimuths), else the side of the sky the ecliptic crosses.
+  const az0 = up.length ? (Math.atan2(up.reduce((a, p) => a + Math.sin(p.h[0] * RD), 0), up.reduce((a, p) => a + Math.cos(p.h[0] * RD), 0)) / RD + 360) % 360 : v.lat >= 0 ? 180 : 0;
+  const hy = H - 26, k = (hy - 10) / 75, span = Math.min(360, W / k); // pixels per degree, same both ways
+  const X = az => { const d = ((az - az0 + 540) % 360) - 180; return Math.abs(d) > span / 2 ? null : W / 2 + d * k; }, Y = alt => hy - alt * k;
+  const fill = sunAlt > 0 ? '#2A3F7E' : sunAlt > -12 ? '#1A2357' : '#0D1130';
+  let o = `<rect width="${W}" height="${H}" fill="${fill}"/>`;
+  for (const ln of SKY.lines) { let prev = null;
+    for (const [ra, dec] of ln) { const [az, alt] = hz(ra, dec), x = X(az), pt = alt > 0 && x != null ? [x, Y(alt)] : null;
+      if (pt && prev && Math.abs(pt[0] - prev[0]) < W / 3) o += `<line x1="${prev[0].toFixed(1)}" y1="${prev[1].toFixed(1)}" x2="${pt[0].toFixed(1)}" y2="${pt[1].toFixed(1)}" stroke="#8C98D8" stroke-opacity=".32"/>`;
+      prev = pt; } }
+  const dim = sunAlt > 0 ? .45 : 1;
+  for (const [ra, dec, mag] of SKY.stars) { const [az, alt] = hz(ra, dec), x = X(az); if (alt <= 0 || x == null) continue;
+    o += `<circle cx="${x.toFixed(1)}" cy="${Y(alt).toFixed(1)}" r="${Math.max(.5, (5.3 - mag) * .5).toFixed(2)}" fill="#fff" opacity="${(Math.min(1, .3 + (5 - mag) * .18) * dim).toFixed(2)}"/>`; }
+  o += `<rect y="${hy}" width="${W}" height="${H - hy}" fill="#090C24"/><line x1="0" x2="${W}" y1="${hy}" y2="${hy}" stroke="var(--line)"/>`;
+  for (const [a, key] of COMPASS) { const x = X(a); if (x != null) o += `<text x="${x}" y="${hy + 17}" font-size="12" fill="var(--mute)" text-anchor="middle">${esc(t(key))}</text>`; }
+  // Planets above the horizon; each label takes the first spot (above, below, then further out) clear of earlier labels and dots.
+  const ps = up.map(p => ({...p, x:X(p.h[0]), y:Y(p.h[1]), r:p.n === 'Sun' || p.n === 'Moon' ? 9 : 6})).filter(p => p.x != null), boxes = [];
+  const hit = (x, y, w) => boxes.some(b => Math.abs(b.x - x) < (b.w + w) / 2 + 4 && Math.abs(b.y - y) < 15) || ps.some(q => Math.abs(q.x - x) < w / 2 + q.r && y - 11 < q.y + q.r && y + 3 > q.y - q.r);
+  for (const p of ps) o += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r}" fill="${PC[p.n]}" stroke="#0D1130" stroke-width="1.5"/>`;
+  for (const p of ps) { const name = T(p.n), w = name.length * 7.5;
+    const side = p.r + w / 2 + 5, ys = [[0, p.y - p.r - 6], [0, p.y + p.r + 14], [side, p.y + 4], [-side, p.y + 4], [0, p.y - p.r - 22], [0, p.y - p.r - 38]].map(([dx, y]) => [p.x + dx, Math.min(hy - 4, Math.max(14, y))]);
+    const [lx, ly] = ys.find(([x, y]) => !hit(x, y, w)) ?? ys[0]; boxes.push({x:lx, y:ly, w});
+    o += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="13" font-weight="600" fill="${PT[p.n]}" text-anchor="middle">${esc(name)}</text>`; }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = o;
+  const below = pl.filter(p => p.h[1] <= 0).map(p => p.n);
+  $('skyCap').textContent = t('sky.cap', {place:v.place || `${v.lat}, ${v.lng}`}) + (below.length ? t('sky.below', {list:{join:', ', items:below}}) : '')
+    + (sunAlt > 0 ? t('sky.day') : '') + (v.notime ? t('sky.noon') : '');
+  svg.check = {pl, hz, utc}; // for tests
+}
+if (window.ResizeObserver) { let rw = 0; const skyRO = new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== rw) { rw = w; sky(); } }); skyRO.observe($('sky')); }
 
 function render(c, now, notime) {
   const [sun, moon] = c.planets;
@@ -478,7 +565,7 @@ function render(c, now, notime) {
   $('three').innerHTML = cards.map(([n, p]) => `<div><p class="kicker">${esc(t('core.kicker', {n, k:K('core.k.' + n)}))}</p><p class="big">${esc(T(S[p.sign]))}</p><p>${esc(t('core.' + n, {trait:K('trait.' + p.sign)}))}</p><p class="note" style="margin-top:8px">${esc(notime || n === 'Rising' ? t('core.pos', {deg:dm(p.deg), sign:S[p.sign]}) : t('core.posH', {deg:dm(p.deg), sign:S[p.sign], h:p.house}))}</p></div>`).join('')
     + (notime ? `<div><p class="kicker">${esc(t('core.unk.k'))}</p><p class="big">?</p><p>${esc(t('core.unk.p'))}</p></div>` : '');
   const rows = c.planets.concat(notime ? [] : [Object.assign({name:'Ascendant'}, c.asc), Object.assign({name:'Midheaven'}, c.mc)]);
-  $('ptable').tBodies[0].innerHTML = rows.map(p => `<tr><td class="g"${p.name === 'Ascendant' ? ' style="color:var(--asc)"' : ''}>${PG[p.name]}${p.name.length > 9 ? '' : VS}</td><td>${esc(T(p.name))}</td><td>${esc(T(S[p.sign]))}${p.nak ? `<br><small>${esc(T(p.nak.name))} ${p.nak.pada}</small>` : ''}</td><td>${dm(p.deg)}${p.retro && p.name !== 'North Node' ? ' ℞' : ''}</td><td>${notime || !p.house ? '–' : p.house}</td></tr>`).join('');
+  $('ptable').tBodies[0].innerHTML = rows.map(p => `<tr><td class="g" style="color:${p.name === 'Ascendant' ? 'var(--asc)' : pcol(p.name)}">${PG[p.name]}${p.name.length > 9 ? '' : VS}</td><td>${esc(T(p.name))}</td><td>${esc(T(S[p.sign]))}${p.nak ? `<br><small>${esc(T(p.nak.name))} ${p.nak.pada}</small>` : ''}</td><td>${dm(p.deg)}${p.retro && p.name !== 'North Node' ? ' ℞' : ''}</td><td>${notime || !p.house ? '–' : p.house}</td></tr>`).join('');
   $('houseNote').textContent = t(notime ? 'pt.note.notime' : 'pt.note');
   const pts = c.planets.slice(0, 10).concat(notime ? [] : [c.asc]);
   const count = [0, 0, 0, 0]; for (const p of pts) count[p.sign % 4]++;
@@ -508,29 +595,37 @@ const KH = [[150,75],[75,25],[25,75],[75,150],[25,225],[75,275],[150,225],[225,2
 const KN = [[150,132],[75,60],[60,75],[132,150],[60,225],[75,240],[150,168],[225,240],[240,225],[168,150],[240,75],[225,60]];
 const KAB = {Sun:'Su',Moon:'Mo',Mars:'Ma',Mercury:'Me',Jupiter:'Ju',Venus:'Ve',Saturn:'Sa'};
 // mode: 'd1' Rashi, 'd9' Navamsa (points placed by navamsa sign), 'moon' Chandra kundli (Moon's sign as house 1).
-function kundli(c, notime, mode = 'd1') {
+function kHouses(c, notime, mode = 'd1') {
   const d9 = mode === 'd9', moonMode = mode === 'moon';
   const off = c.sidereal ? 0 : Astro.ayanamsa(cur.utc), sg = d9 ? l => Astro.navamsa(l - off) : l => Math.floor(Astro.norm(l - off) / 30);
   const node = c.planets[10];
-  const pts = c.planets.filter(p => KAB[p.name]).map(p => ({t:AB(KAB[p.name]) + (p.retro ? '℞' : ''), s:sg(p.lon), hi:p.name === 'Sun' || p.name === 'Moon'}))
-    .concat([{t:AB('Ra'), s:sg(node.lon)}, {t:AB('Ke'), s:sg(node.lon + 180)}]);
+  const pts = c.planets.filter(p => KAB[p.name]).map(p => ({t:AB(KAB[p.name]) + (p.retro ? '℞' : ''), s:sg(p.lon), c:PT[p.name]}))
+    .concat([{t:AB('Ra'), s:sg(node.lon), c:PT.Rahu}, {t:AB('Ke'), s:sg(node.lon + 180), c:PT.Ketu}]);
   const lagna = notime || moonMode ? sg(c.planets[1].lon) : sg(c.asc.lon);
   if (moonMode && !notime) pts.push({t:AB('Lg'), s:sg(c.asc.lon), lg:true});
+  const houses = [];
+  for (let h = 0; h < 12; h++) {
+    const sign = (lagna + h) % 12, here = pts.filter(p => p.s === sign);
+    if (h === 0 && !moonMode) here.unshift({t: notime ? AB('Mo') + ' ' + AB('Lg') : AB('Asc'), lg:true});
+    const per = here.length > 4 ? 2 : 1, rows = [];
+    for (let i = 0; i < here.length; i += per) rows.push(here.slice(i, i + per));
+    houses.push({sign, rows, top:h === 0 && !moonMode});
+  }
+  return {lagna, houses};
+}
+function kundli(c, notime, mode = 'd1') {
+  const d9 = mode === 'd9', moonMode = mode === 'moon', {lagna, houses} = kHouses(c, notime, mode);
   let s = `<rect x="0" y="0" width="300" height="300" rx="6" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.5"/>
 <path d="M0 0L300 300M300 0L0 300M150 0L300 150L150 300L0 150Z" fill="none" stroke="var(--mute)" stroke-width="1.2"/>
 <path d="M150 0L225 75L150 150L75 75Z" fill="var(--hi)" stroke="var(--mute)" stroke-width="1.2"/>`;
-  for (let h = 0; h < 12; h++) {
-    const sign = (lagna + h) % 12, [nx, ny] = KN[h], [cx, cy] = KH[h];
+  houses.forEach(({sign, rows, top}, h) => {
+    const [nx, ny] = KN[h], [cx, cy] = KH[h];
     s += `<text x="${nx}" y="${ny}" font-size="12" fill="var(--mute)" text-anchor="middle" dominant-baseline="central">${sign + 1}</text>`;
-    const here = pts.filter(p => p.s === sign);
-    if (h === 0 && !moonMode) here.unshift({t: notime ? AB('Mo') + ' ' + AB('Lg') : AB('Asc'), lg:true});
-    const top = h === 0 && !moonMode, per = here.length > 4 ? 2 : 1, rows = [];
-    for (let i = 0; i < here.length; i += per) rows.push(here.slice(i, i + per));
     rows.forEach((r, i) => {
       const y = cy + (i - (rows.length - 1) / 2) * 14 + (top ? -8 : 0);
-      s += `<text x="${cx}" y="${y}" font-size="13" text-anchor="middle" dominant-baseline="central">${r.map(p => `<tspan fill="${p.lg ? 'var(--asc)' : p.hi ? 'var(--acc)' : 'var(--ink)'}" font-weight="${p.lg ? 400 : 600}">${esc(p.t)}</tspan>`).join(' ')}</text>`;
+      s += `<text x="${cx}" y="${y}" font-size="13" text-anchor="middle" dominant-baseline="central">${r.map(p => `<tspan fill="${p.lg ? 'var(--asc)' : p.c || 'var(--ink)'}" font-weight="${p.lg ? 400 : 600}">${esc(p.t)}</tspan>`).join(' ')}</text>`;
     });
-  }
+  });
   $(d9 ? 'd9' : moonMode ? 'chandra' : 'kundli').innerHTML = s;
   if (moonMode) { $('cCap').textContent = t(notime ? 'kc.moon' : 'kc.moonLg', {sign:S[lagna]}); return; }
   if (d9) { $('d9Cap').textContent = notime ? t('kc.d9.notime') : t('kc.d9', {sign:S[lagna]}); return; }
@@ -553,7 +648,7 @@ function sadeSati(c, notime) {
   const p = ps.find(x => +x.start <= now && now < +x.end), next = ps.find(x => +x.start > now);
   const ph = p && [...p.phases].reverse().find(f => +f.start <= now);
   const age = d => Math.max(0, Math.floor((d - cur.utc) / 31557600000));
-  cur.sadeSati = {p, ph, next};
+  cur.sadeSati = {p, ph, next}; cur.ssPs = ps;
   $('ssTitle').textContent = p ? t('ss.t.in', {phase:K('ss.' + ph.phase + '.short')}) : t('ss.t.not');
   $('ssText').textContent = (p ? t('ss.x.in', {desc:K('ss.' + ph.phase + '.x'), date:my(p.end)}) : next ? t('ss.x.next', {start:my(next.start), sign:S[(moonSign + 11) % 12], end:my(next.end)}) : t('ss.x.none'))
     + t('ss.moon', {sign:S[moonSign]}) + (notime ? t('sat.notime') : '');
@@ -566,7 +661,7 @@ function dhaiya(c, notime) {
   const ps = Astro.dhaiya(moonSign, new Date(+cur.utc - 8 * 31557600000), new Date(+cur.utc + 100 * 31557600000)).filter(x => +x.end > +cur.utc);
   const p = ps.find(x => +x.start <= now && now < +x.end), next = ps.find(x => +x.start > now);
   const age = d => Math.max(0, Math.floor((d - cur.utc) / 31557600000)), kind = x => x.phases[0].phase;
-  cur.dhaiya = {p, next};
+  cur.dhaiya = {p, next}; cur.dhPs = ps;
   $('dhTitle').textContent = p ? t('dh.t.in', {name:DHN[kind(p)]}) : t('dh.t.not');
   $('dhText').textContent = (p ? t('dh.x.in', {desc:K('dh.' + kind(p) + '.x'), date:my(p.end)}) : next ? t('dh.x.next', {name:DHN[kind(next)], where:K('dh.where.' + kind(next)), start:my(next.start), end:my(next.end)}) : t('dh.x.none'))
     + (notime ? t('sat.notime') : '');
@@ -612,6 +707,20 @@ function yogaList(c, notime) {
       + `<details><summary>${esc(t('yl.rules'))}</summary>${rs.map(r => `<p class="note"><b>${esc(t('yl.rule', {name:r.name}))}</b> ${esc(m(r.rule))}</p>`).join('')}</details>`;
   }
 }
+// Life ribbon: birth to age 100. Mahadashas in their lords' colours, Sade Sati and Dhaiya on thin tracks, a line at today.
+function ribbon(ds) {
+  const t0 = +cur.utc, YR = 31557600000, pc = d => Math.max(0, Math.min(100, (d - t0) / (100 * YR) * 100)), now = Date.now(), np = pc(now);
+  const tw = Math.max(200, $('ribbon').clientWidth - 130); // track width in px; names that don't fit fall back to two letters
+  const fit = (inner, pct, ab) => { const px = tw * pct / 100; return px > inner.length * 7.5 + 10 ? inner : ab && px > 20 ? ab : ''; };
+  const seg = (a, b, cls, inner = '', st = '', ab = '') => { const l = pc(+a), r = pc(+b); return r > l ? `<i class="${cls}" style="left:${l}%;width:${r - l}%;${st}"${inner ? ` title="${esc(inner)}"` : ''}>${esc(fit(inner, r - l, ab))}</i>` : ''; };
+  const line = np > 0 && np < 100 ? `<u style="left:${np}%"></u>` : '';
+  const track = (label, inner, cls = '') => `<div class="rt${cls}"><span>${esc(label)}</span><div>${inner}${cls === ' ax' || cls === ' nw' ? '' : line}</div></div>`;
+  $('ribbon').innerHTML = (line ? track('', `<em style="left:${np}%">${esc(t('rb.now', {age:Math.floor((now - t0) / YR)}))}</em>`, ' nw') : '')
+    + track(t('rb.md'), ds.map(d => seg(d.start, d.end, 'md', T(d.lord), `background:${PC[d.lord]}`, AB(KAB[d.lord] || (d.lord === 'Rahu' ? 'Ra' : 'Ke')))).join(''))
+    + track(t('v.ss'), (cur.ssPs || []).map(p => seg(p.start, p.end, 'ss')).join(''), ' thin')
+    + track(t('v.dh'), (cur.dhPs || []).map(p => seg(p.start, p.end, 'dh')).join(''), ' thin')
+    + track(t('rb.age'), [0, 20, 40, 60, 80, 100].map(a => `<b style="left:${a}%">${a}</b>`).join(''), ' ax');
+}
 function vedic(c, notime) {
   mangal(c, notime);
   yogaList(c, notime);
@@ -632,16 +741,59 @@ function vedic(c, notime) {
   const md = ds.find(d => +d.start <= nowMs && nowMs < +d.end), ad = md?.subs.find(d => +d.start <= nowMs && nowMs < +d.end);
   const cls = d => +d.end <= nowMs ? ' past' : d === md || d === ad ? ' now top' : '';
   $('dasaTitle').textContent = md ? t('ds.t', {md:md.lord, ad:ad.lord}) : t('ds.t0');
-  $('dasaBars').innerHTML = ds.map(d => `<div class="bar${cls(d)}"><span>${esc(T(d.lord))}</span><i style="width:${d.years / 20 * 100}%"></i><span>${d.start.getFullYear()}–${d.end.getFullYear()}</span></div>`).join('');
+  $('dasaBars').innerHTML = ds.map(d => `<div class="bar${cls(d)}"><span>${esc(T(d.lord))}</span><i style="width:${d.years / 20 * 100}%;background:${PC[d.lord]}"></i><span>${d.start.getFullYear()}–${d.end.getFullYear()}</span></div>`).join('');
   $('dasaBars').className = 'bars d';
+  ribbon(ds);
   if (md) {
     $('subTitle').textContent = t('ds.sub', {lord:md.lord, themes:K('dasat.' + md.lord)});
     const span = Math.max(...md.subs.map(s => s.end - s.start));
-    $('subBars').innerHTML = md.subs.map(s => `<div class="bar${cls(s)}"><span>${esc(T(s.lord))}</span><i style="width:${(s.end - s.start) / span * 100}%"></i><span>${esc(my(s.start))}</span></div>`).join('')
+    $('subBars').innerHTML = md.subs.map(s => `<div class="bar${cls(s)}"><span>${esc(T(s.lord))}</span><i style="width:${(s.end - s.start) / span * 100}%;background:${PC[s.lord]}"></i><span>${esc(my(s.start))}</span></div>`).join('')
       + `<p class="note">${esc(t('ds.now', {lord:ad.lord, themes:K('dasat.' + ad.lord), date:my(ad.end)}))}</p>`;
   } else { $('subTitle').textContent = ''; $('subBars').innerHTML = ''; }
   $('subBars').className = 'bars d';
 }
+
+// Chart card: a 1080×1350 image of the big three and the Rashi kundli, to save or share. Off claude.ai only (it blocks downloads).
+// Drawn with canvas text so the page's web fonts apply; canvas skips nativeDigits, so digits are converted here.
+const nd = x => { const dg = I18N.L().digits; return dg ? String(x).replace(/[0-9]/g, d => dg[d]) : String(x); };
+async function card() {
+  const c = cur.natal, notime = cur.v.notime, cs = getComputedStyle(document.documentElement);
+  const serif = cs.getPropertyValue('--serif').trim(), sans = cs.getPropertyValue('--sans').trim();
+  try { await Promise.all([`500 64px ${serif}`, `600 28px ${sans}`, `400 26px ${sans}`].map(f => document.fonts.load(f))); } catch (e) {}
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const g = cv.getContext('2d');
+  const txt = (s, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(nd(s), x, y); };
+  g.fillStyle = '#0D1130'; g.fillRect(0, 0, 1080, 1350);
+  let x = 7; const r = () => (x = (x * 16807) % 2147483647) / 2147483647; // the header's seeded stars
+  for (let i = 0; i < 220; i++) { g.globalAlpha = r() * .5 + .15; g.fillStyle = '#fff'; g.beginPath(); g.arc(r() * 1080, r() * 1350, r() ** 3 * 2.2 + .6, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  txt(t('app.title'), 80, 110, `600 30px ${sans}`, '#F7B538');
+  g.font = `400 26px ${sans}`; const who = $('who').textContent; let line = '', y = 160;
+  for (const w of who.split(' ')) { if (g.measureText(nd(line + w)).width > 920) { txt(line, 80, y, `400 26px ${sans}`, '#ADB2D0'); line = ''; y += 36; } line += w + ' '; }
+  txt(line, 80, y, `400 26px ${sans}`, '#ADB2D0');
+  const three = [['Sun', c.planets[0], PT.Sun], ['Moon', c.planets[1], PT.Moon]].concat(notime ? [] : [['Rising', c.asc, '#5EEAD4']]);
+  three.forEach(([n, p, col], i) => { const cx = 80 + i * 320;
+    txt(t('core.kicker', {n, k:K('core.k.' + n)}).split(' · ')[0], cx, 300, `600 26px ${sans}`, '#F2CE8C');
+    g.font = `500 60px ${serif}`; const fs = Math.min(60, Math.floor(60 * 290 / g.measureText(T(S[p.sign])).width)); // long names shrink to fit the column
+    txt(T(S[p.sign]), cx, 372, `500 ${fs}px ${serif}`, col); });
+  // Rashi kundli, 780px square, same geometry as the page's (300 units).
+  const k = 2.6, ox = 150, oy = 440, L = (pts, close) => { g.beginPath(); pts.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](ox + a * k, oy + b * k)); if (close) g.closePath(); };
+  g.strokeStyle = '#ADB2D0'; g.lineWidth = 2.5;
+  g.fillStyle = 'rgba(247,181,56,.15)'; L([[150, 0], [225, 75], [150, 150], [75, 75]], true); g.fill();
+  L([[0, 0], [300, 0], [300, 300], [0, 300]], true); g.stroke(); L([[0, 0], [300, 300]]); g.stroke(); L([[300, 0], [0, 300]]); g.stroke(); L([[150, 0], [300, 150], [150, 300], [0, 150]], true); g.stroke();
+  const {houses} = kHouses(c, notime);
+  houses.forEach(({sign, rows, top}, h) => { const [nx, ny] = KN[h], [hx, hy] = KH[h];
+    g.textBaseline = 'middle'; txt(sign + 1, ox + nx * k, oy + ny * k + 9, `400 30px ${sans}`, '#ADB2D0', 'center');
+    rows.forEach((row, i) => { const cy = oy + (hy + (i - (rows.length - 1) / 2) * 14 + (top ? -8 : 0)) * k + 12;
+      g.font = `600 34px ${sans}`; const parts = row.map(p => nd(p.t)), wsum = parts.reduce((a, s) => a + g.measureText(s + ' ').width, 0);
+      let px = ox + hx * k - wsum / 2; row.forEach((p, j) => { txt(parts[j], px, cy, `600 34px ${sans}`, p.lg ? '#5EEAD4' : p.c || '#F8F3E8'); px += g.measureText(parts[j] + ' ').width; }); }); });
+  txt(t('k.d1h'), 540, 1280, `400 24px ${sans}`, '#ADB2D0', 'center');
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  const file = new File([blob], 'birth-chart.png', {type:'image/png'});
+  if (navigator.canShare?.({files:[file]})) { try { await navigator.share({files:[file], title:t('app.title')}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = Object.assign(document.createElement('a'), {href:URL.createObjectURL(blob), download:'birth-chart.png'}); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('cardBtn').hidden = !!window.claude?.use;
+$('cardBtn').onclick = () => { if (cur) card().catch(() => {}); };
 
 // Kundli matching. The form is built in English with data-i keys; applyLang translates it like the static page.
 const SIDES = [['b_', 'm.bride'], ['g_', 'm.groom']];
@@ -757,6 +909,19 @@ $('people').onclick = e => { const p = e.target.dataset?.use; if (p) write(read(
 
 let lastMatch = null;
 const isManglik = mg => mg.level === 'full' || mg.level === 'mild';
+// Match ring: 36 segments, one per point; each kuta owns as many as its maximum and fills as many as it scored.
+const KC = ['#F7C843', '#4CC38A', '#E6EBF2', '#FF5A4E', '#9DB0FF', '#F0743E', '#E7A6F2', '#5EEAD4'];
+function ring(rows, tot) {
+  const P = (a, r) => [100 + r * Math.cos((a - 90) * Math.PI / 180), 100 + r * Math.sin((a - 90) * Math.PI / 180)];
+  const arc = (a1, a2) => { const [x1, y1] = P(a1, 92), [x2, y2] = P(a2, 92), [x3, y3] = P(a2, 72), [x4, y4] = P(a1, 72);
+    return `M${x1.toFixed(2)} ${y1.toFixed(2)}A92 92 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}L${x3.toFixed(2)} ${y3.toFixed(2)}A72 72 0 0 0 ${x4.toFixed(2)} ${y4.toFixed(2)}Z`; };
+  let s = '', i = 0;
+  rows.forEach((k, j) => { for (let n = 0; n < k.max; n++, i++) {
+    const part = Math.max(0, Math.min(1, k.score - n));
+    s += `<path d="${arc(i * 10 + .8, i * 10 + 9.2)}" fill="${part ? KC[j] : 'var(--line)'}"${part && part < 1 ? ' fill-opacity=".5"' : ''}/>`; } });
+  s += `<text x="80" y="104" font-size="40" fill="${PT.Moon}" text-anchor="middle" dominant-baseline="central" font-family="'Noto Sans Symbols 2',sans-serif">☽${VS}</text><text x="120" y="104" font-size="40" fill="${PT.Moon}" text-anchor="middle" dominant-baseline="central" font-family="'Noto Sans Symbols 2',sans-serif">☾${VS}</text>`;
+  $('ring').innerHTML = s; $('ring').setAttribute('aria-label', t('m.ring', {t:tot % 1 ? tot.toFixed(1) : tot}));
+}
 function match(sample) {
   const people = [];
   for (const [p, who] of SIDES) {
@@ -780,7 +945,8 @@ function match(sample) {
   if (b.v.notime || g.v.notime) flags.push(['m.f.notime', K('m.f.notime.x')]);
   lastMatch = {r, b, g, flags, sample:!!sample};
   $('mFlags').innerHTML = flags.map(([h, x]) => `<div class="item"><b>${esc(t(h))}</b><span>${esc(m(x))}</span></div>`).join('');
-  $('kootas').innerHTML = r.rows.map(k => `<div class="koota"><b>${esc(T(k.name))}</b><i class="${k.score ? '' : 'zero'}" style="width:${k.score / k.max * 100}%"></i><em>${esc(t('k.score', {s:k.score, m:k.max}))}</em><span>${esc(t('k.line', {about:K('k.about.' + k.name), b:k.bride, g:k.groom}))}</span></div>`).join('');
+  ring(r.rows, tot);
+  $('kootas').innerHTML = r.rows.map((k, j) => `<div class="koota"><b><s style="background:${KC[j]}"></s>${esc(T(k.name))}</b><i class="${k.score ? '' : 'zero'}" style="width:${k.score / k.max * 100}%${k.score ? ';background:' + KC[j] : ''}"></i><em>${esc(t('k.score', {s:k.score, m:k.max}))}</em><span>${esc(t('k.line', {about:K('k.about.' + k.name), b:k.bride, g:k.groom}))}</span></div>`).join('');
   return '';
 }
 const MKEY = 'astro.match.v1';
@@ -820,11 +986,11 @@ function applyLang() {
   root.lang = I18N.lang;
   if (L.font && !$('font-' + I18N.lang)) { // each script's Noto faces load only when that language is picked
     const l = document.createElement('link'); l.id = 'font-' + I18N.lang; l.rel = 'stylesheet';
-    l.href = `https://fonts.googleapis.com/css2?family=${[L.font + ':wght@400;600', L.serif + ':wght@500;600'].map(f => f.replace(/ /g, '+')).join('&family=')}&display=swap`;
+    l.href = `https://fonts.googleapis.com/css2?family=${[L.font + ':wght@400;600', L.serif].map(f => f.replace(/ /g, '+')).join('&family=')}&display=swap`; // Tiro serifs have one weight: a weight list makes Google reject the sheet
     document.head.append(l);
   }
   root.style.setProperty('--sans', L.font ? `'${L.font}',Inter,system-ui,sans-serif` : 'Inter,system-ui,sans-serif');
-  root.style.setProperty('--serif', L.serif ? `'${L.serif}','Playfair Display',Georgia,serif` : "'Playfair Display',Georgia,serif");
+  root.style.setProperty('--serif', L.serif ? `'${L.serif}',Fraunces,Georgia,serif` : 'Fraunces,Georgia,serif');
   for (const el of document.querySelectorAll('[data-i]')) el.textContent = t(el.dataset.i);
   for (const el of document.querySelectorAll('[data-ia]')) el.setAttribute('aria-label', t(el.dataset.ia));
   for (const el of document.querySelectorAll('[data-ip]')) el.setAttribute('placeholder', t(el.dataset.ip));

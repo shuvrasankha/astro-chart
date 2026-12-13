@@ -139,6 +139,13 @@
     // Errors
     'e.date': 'Enter the date of birth.', 'e.time': 'Enter the birth time, or tick "I don\'t know the birth time".',
     'e.place': 'Pick a city from the list, or enter latitude and longitude.', 'e.year': 'Pick a year between 1700 and 2100.',
+    // Birth sky, life ribbon, match ring, chart card
+    'sky.a': 'The sky over the birthplace at the moment of birth', 'sky.N': 'N', 'sky.E': 'E', 'sky.S': 'S', 'sky.W': 'W',
+    'sky.cap': 'The sky over {place} at the moment of birth, with the horizon along the foot and planets above it marked.',
+    'sky.below': ' Below the horizon: {list}.', 'sky.day': ' The Sun was up, so in daylight these stars were hidden.', 'sky.noon': ' Birth time unknown, so the sky at noon is shown.',
+    'rb.h': 'Your life at a glance', 'rb.lede': 'Mahadashas from birth to age 100, with the years Saturn brings Sade Sati and Dhaiya.',
+    'rb.md': 'Mahadasha', 'rb.age': 'Age', 'rb.now': 'Now, age {age}',
+    'm.ring': 'Score ring: {t} of 36 points, each kuta in its own colour', 'card.go': 'Save chart card',
     // Map picker
     'map.open': 'Pick on map', 'map.h': 'Pick your place of birth', 'map.help': 'Drag to move, scroll or pinch to zoom, tap to drop the pin. Arrow keys move, + and − zoom, Enter drops the pin in the middle.',
     'map.in': 'Zoom in', 'map.out': 'Zoom out', 'map.use': 'Use this place', 'map.cancel': 'Cancel', 'map.a': 'World map',

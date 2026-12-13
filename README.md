@@ -11,5 +11,7 @@ Everything is computed in the browser; birth details are not sent anywhere. Plac
 - Planet positions: [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT)
 - Street map: [Leaflet](https://leafletjs.com) (BSD-2) with tiles and place search from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL)
 - World outline for the offline map: [Natural Earth](https://www.naturalearthdata.com) (public domain) via world-atlas
+- Stars and constellation lines for the birth sky: [d3-celestial](https://github.com/ofrohn/d3-celestial) data (BSD-3)
+- Fonts: Fraunces, Inter, Noto Sans and Tiro from Google Fonts (SIL Open Font License)
 
 Interpretations follow traditional astrology and are for reflection and fun, not fact or advice.
