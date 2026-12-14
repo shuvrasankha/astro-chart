@@ -6,6 +6,10 @@ Available in English, Hindi, Bengali, Marathi and Tamil. The translations are ma
 
 Everything is computed in the browser; birth details are not sent anywhere. Place search sends only the text you type to OpenStreetMap's Nominatim.
 
+## Claude reading and questions
+
+On claude.ai the page uses the viewer's own Claude account. On this site, a visitor pastes their own Anthropic API key (from https://console.anthropic.com/settings/keys). The key stays in that browser's local storage and is sent only to api.anthropic.com, using the official Anthropic SDK loaded from jsDelivr (pinned to @anthropic-ai/sdk 1.20.0). Usage is billed to the visitor's Anthropic account.
+
 ## Credits
 
 - Planet positions: [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT)

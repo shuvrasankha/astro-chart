@@ -158,6 +158,8 @@
     'qa.q': 'Your question', 'qa.ph': 'When is a good time to change jobs?', 'qa.go': 'Ask', 'qa.wait': 'Thinking…', 'qa.fail': 'No answer came back. Try asking again.',
     'qa.stop': 'Stop', 'qa.stopped': 'Stopped.', 'qa.cut': 'The answer was cut short. Ask for less at a time.', 'qa.refused': 'Claude could not answer that. Try asking another way.', 'qa.signin': 'Sign in to Claude again, then ask.',
     'qa.s1': 'What does my chart say about my career?', 'qa.s2': 'When is a good time for marriage?', 'qa.s3': 'What should I watch for this year?', 'qa.s4': 'What are my biggest strengths?', 'nav.ask': 'Ask',
+    'key.lede': 'To use Claude on this site, paste your own Anthropic API key. It stays in this browser and is sent only to Anthropic; what you ask is billed to your Anthropic account.', 'key.label': 'Anthropic API key', 'key.save': 'Save key', 'key.get': 'Get a key from the Anthropic Console', 'key.saved': 'Using your saved Anthropic key.', 'key.forget': 'Forget my key',
+    'qa.badkey': 'Anthropic did not accept the saved key, so it was removed. Paste a valid key and ask again.', 'qa.nokey': 'Paste your Anthropic API key above first.', 'qa.nonet': 'Could not reach Anthropic. Check your connection and try again.',
     'rd.wait': 'Reading the chart…', 'rd.rate': 'Too many readings just now. Try again in a minute.', 'rd.fail': 'The reading could not be written. Try again.',
     'rd.h': 'Personality|Love and relationships|Career and money|The year ahead ({yr})|This month|Kundli match',
     // From astro.js: Pitra, yogas and doshas (why, cancel and rule texts)
