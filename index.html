@@ -54,6 +54,7 @@ fieldset input{width:18px;min-height:18px;accent-color:var(--acc)}
 fieldset label:has(input:checked){border-color:var(--acc);background:var(--hi)}
 details summary{cursor:pointer;color:var(--soft);min-height:44px;display:flex;align-items:center}
 details .row{margin-top:8px}
+.how{margin-top:14px}.how>summary{font-size:.9rem}.how>summary::after{content:'+';margin-left:.5em}.how[open]>summary::after{content:'–'}
 .mapbtn{margin-top:8px}
 #mapD{width:min(960px,96vw);max-width:none;max-height:96vh;padding:clamp(14px,2vw,22px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px}
 #mapD::backdrop{background:rgba(5,7,24,.75)}
@@ -333,8 +334,8 @@ label[for=place]>span::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22h
 </details>
 <fieldset>
 <legend data-i="f.zod">Zodiac</legend>
-<label><input type="radio" name="zod" value="t" checked> <span data-i="f.zt">Western (tropical)</span></label>
-<label><input type="radio" name="zod" value="s"> <span data-i="f.zs">Vedic (sidereal, Lahiri)</span></label>
+<label><input type="radio" name="zod" value="t" checked> <span data-i="f.zt">Western</span></label>
+<label><input type="radio" name="zod" value="s"> <span data-i="f.zs">Vedic (Indian)</span></label>
 </fieldset>
 <button data-i="f.go" class="go" type="submit">Read my chart</button>
 <p class="err" id="err" role="alert"></p>
@@ -376,7 +377,7 @@ label[for=place]>span::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22h
 <section class="band alt" id="vedic">
 <div class="wrap">
 <h2 id="dasaTitle">Kundli, nakshatra and dashas</h2>
-<p data-i="v.lede" class="lede">Vedic timing from your Moon's lunar mansion, using the sidereal (Lahiri) zodiac whichever zodiac the chart above shows.</p>
+<p data-i="v.lede" class="lede">Indian (Vedic) astrology: your birth charts, your Moon's star, and the planet periods that shape each stage of your life.</p>
 <div class="kgrid k3">
 <figure class="kundli">
 <h3 data-i="k.d1h">Rashi chart (D1)</h3>
@@ -397,37 +398,31 @@ label[for=place]>span::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22h
 <h3 data-i="rb.h" style="margin-top:clamp(28px,4vw,44px)">Your life at a glance</h3>
 <p data-i="rb.lede" class="note" style="margin-top:6px">Mahadashas from birth to age 100, with the years Saturn brings Sade Sati and Dhaiya.</p>
 <div class="ribbon" id="ribbon"></div>
-<div class="cols">
+<div class="cols" style="grid-template-columns:1fr">
 <div>
 <p data-i="v.mang" class="kicker">Manglik dosha</p>
 <p class="big" id="mangTitle"></p>
 <p id="mangText"></p>
-</div>
-<div>
-<div class="list" id="mangList" style="margin-top:0"></div>
-<p data-i="v.mangNote" class="note" style="margin-top:14px">Rule used: Mars in house 1, 2, 4, 7, 8 or 12, counted whole-sign from Lagna, Moon and Venus in the sidereal chart. Traditions differ: some leave out the 2nd house, and texts list many more cancellations than the two checked here.</p>
+<details class="how"><summary data-i="v.how">How this was worked out</summary><div class="list" id="mangList"></div>
+<p data-i="v.mangNote" class="note" style="margin-top:14px">Rule used: Mars in house 1, 2, 4, 7, 8 or 12, counted whole-sign from Lagna, Moon and Venus in the sidereal chart. Traditions differ: some leave out the 2nd house, and texts list many more cancellations than the two checked here.</p></details>
 </div>
 </div>
-<div class="cols">
+<div class="cols" style="grid-template-columns:1fr">
 <div>
 <p data-i="v.ks" class="kicker">Kaal Sarp dosha</p>
 <p class="big" id="ksTitle"></p>
 <p id="ksText"></p>
-</div>
-<div>
-<div class="list" id="ksList" style="margin-top:0"></div>
-<p data-i="v.ksNote" class="note" style="margin-top:14px">Rule used: Sun, Moon, Mars, Mercury, Jupiter, Venus and Saturn all within the 180° from Rahu to Ketu on one side, by degree, with the mean node; one planet across the axis counts as partial. Traditions differ: some count by sign instead, use the true node, or call the Ketu-to-Rahu side Kaal Amrit yoga.</p>
+<details class="how"><summary data-i="v.how">How this was worked out</summary><div class="list" id="ksList"></div>
+<p data-i="v.ksNote" class="note" style="margin-top:14px">Rule used: Sun, Moon, Mars, Mercury, Jupiter, Venus and Saturn all within the 180° from Rahu to Ketu on one side, by degree, with the mean node; one planet across the axis counts as partial. Traditions differ: some count by sign instead, use the true node, or call the Ketu-to-Rahu side Kaal Amrit yoga.</p></details>
 </div>
 </div>
-<div class="cols">
+<div class="cols" style="grid-template-columns:1fr">
 <div>
 <p data-i="v.pd" class="kicker">Pitra dosha</p>
 <p class="big" id="pdTitle"></p>
 <p id="pdText"></p>
-</div>
-<div>
-<div class="list" id="pdList" style="margin-top:0"></div>
-<p data-i="v.pdNote" class="note" style="margin-top:14px">Checks used, by sidereal sign: Sun with Rahu, Ketu or Saturn; Rahu or Ketu in the 9th house (father and ancestors); the 9th house's lord with Rahu or Ketu. Traditions differ widely on Pitra dosha, and many add further conditions.</p>
+<details class="how"><summary data-i="v.how">How this was worked out</summary><div class="list" id="pdList"></div>
+<p data-i="v.pdNote" class="note" style="margin-top:14px">Checks used, by sidereal sign: Sun with Rahu, Ketu or Saturn; Rahu or Ketu in the 9th house (father and ancestors); the 9th house's lord with Rahu or Ketu. Traditions differ widely on Pitra dosha, and many add further conditions.</p></details>
 </div>
 </div>
 <div class="cols">
@@ -442,7 +437,7 @@ label[for=place]>span::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22h
 <div class="list" id="odList"></div>
 </div>
 </div>
-<p data-i="v.ygNote" class="note">Yogas and doshas are worked out from sidereal (Lahiri) signs with whole-sign houses. Each has many versions across texts; the rule used for each is under "Rules used". Not covered: Shadbala, Ashtakavarga, divisional charts beyond D9, and South Indian matching.</p>
+<details class="how"><summary data-i="v.how">How this was worked out</summary><p data-i="v.ygNote" class="note">Yogas and doshas are worked out from sidereal (Lahiri) signs with whole-sign houses. Each has many versions across texts; the rule used for each is under "Rules used". Not covered: Shadbala, Ashtakavarga, divisional charts beyond D9, and South Indian matching.</p></details>
 <div class="cols">
 <div>
 <p data-i="v.ss" class="kicker">Sade Sati</p>
@@ -452,7 +447,7 @@ label[for=place]>span::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22h
 <div>
 <p data-i="v.ssP" class="kicker">Your Sade Sati periods</p>
 <div class="list" id="ssList"></div>
-<p data-i="v.ssNote" class="note" style="margin-top:14px">Sade Sati is the roughly seven and a half years sidereal Saturn spends in the sign before your Moon, on it, and after it. Dates are worked out from Saturn's actual motion, retrograde returns included.</p>
+<details class="how"><summary data-i="v.how">How this was worked out</summary><p data-i="v.ssNote" class="note" style="margin-top:14px">Sade Sati is the roughly seven and a half years sidereal Saturn spends in the sign before your Moon, on it, and after it. Dates are worked out from Saturn's actual motion, retrograde returns included.</p></details>
 </div>
 </div>
 <div class="cols">
@@ -464,18 +459,18 @@ label[for=place]>span::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22h
 <div>
 <p data-i="v.dhP" class="kicker">Your Dhaiya periods</p>
 <div class="list" id="dhList"></div>
-<p data-i="v.dhNote" class="note" style="margin-top:14px">Dhaiya, or small Panoti, is the roughly two and a half years sidereal Saturn spends in the 4th sign from your Moon (Kantaka Shani) or the 8th (Ashtama Shani).</p>
+<details class="how"><summary data-i="v.how">How this was worked out</summary><p data-i="v.dhNote" class="note" style="margin-top:14px">Dhaiya, or small Panoti, is the roughly two and a half years sidereal Saturn spends in the 4th sign from your Moon (Kantaka Shani) or the 8th (Ashtama Shani).</p></details>
 </div>
 </div>
 <div class="cols">
 <div>
-<p data-i="v.nak" class="kicker">Moon nakshatra</p>
+<p data-i="v.nak" class="kicker">Your Moon star (nakshatra)</p>
 <p class="big" id="nakName"></p>
 <p id="nakText"></p>
 <div class="list" id="nakMore"></div>
 </div>
 <div>
-<p data-i="v.md" class="kicker">Vimshottari mahadashas</p>
+<p data-i="v.md" class="kicker">Planet periods (mahadashas)</p>
 <div class="bars" id="dasaBars"></div>
 <h3 style="margin-top:28px" id="subTitle"></h3>
 <div class="bars" id="subBars"></div>
@@ -487,7 +482,7 @@ label[for=place]>span::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22h
 <section class="band" id="match">
 <div class="wrap">
 <h2 data-i="m.h">Kundli matching</h2>
-<p data-i="m.lede" class="lede">Ashtakoota Guna Milan: the eight-part, 36-point score families use before a marriage, worked out from both Moons' nakshatras and signs.</p>
+<p data-i="m.lede" class="lede">Guna Milan: the 36-point score families check before a marriage, based on where the Moon was when each of you was born.</p>
 <form id="mf" novalidate>
 <div class="kgrid" id="people"></div>
 <button data-i="m.go" class="go" type="submit" style="margin-top:20px;max-width:360px">Match the two charts</button>
