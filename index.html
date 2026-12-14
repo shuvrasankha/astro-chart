@@ -1071,7 +1071,9 @@ const puterSample = async (input, o = {}) => {
   const P = window.puter; if (!P) throw {code:'no_network'};
   let text = '';
   try {
-    if (!P.auth.isSignedIn()) { await P.auth.signIn(); window.puterUi?.(); } // must run before any other await: browsers only allow pop-ups straight from a click
+    // Stop must also end a sign-in the visitor never finishes, so race it against the abort.
+    const stop = new Promise((_, no) => o.signal?.addEventListener('abort', () => no({code:'cancelled'}), {once:true}));
+    if (!P.auth.isSignedIn()) { await Promise.race([P.auth.signIn(), stop]); window.puterUi?.(); } // must run before any other await: browsers only allow pop-ups straight from a click
     const messages = typeof input === 'string' ? [{role:'user', content:input}] : input;
     const resp = await P.ai.chat(messages, {model:'claude-sonnet-5-5', stream:true, max_tokens:16000, signal:o.signal});
     let truncated = false;
@@ -1191,7 +1193,7 @@ const puterSample = async (input, o = {}) => {
     } finally { if (qctl === ctl2) { qctl = null; busy(false); } }
   };
   $('qaF').onsubmit = e => { e.preventDefault(); if (qctl) qctl.abort(); else ask($('qaQ').value.trim()); };
-  $('qaS').onclick = e => { const b = e.target.closest('button'); if (b && !qctl) ask(b.textContent.trim()); };
+  $('qaS').onclick = e => { const b = e.target.closest('button'); if (!b) return; qctl?.abort(); ask(b.textContent.trim()); }; // a suggestion replaces any answer still waiting
   $('qaQ').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('qaF').requestSubmit(); } };
 });
 }
