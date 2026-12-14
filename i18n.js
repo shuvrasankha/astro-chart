@@ -154,6 +154,8 @@
     'map.helpW': 'Search for a place, or drag and zoom the map, then tap to drop the pin.', 'map.q': 'Search a place', 'map.go': 'Search',
     'map.nores': 'No places found. Try a nearby town or add the state.', 'map.qfail': 'Search failed. Check your connection and try again.',
     // Reading
+    'qa.h': 'Ask about your chart', 'qa.lede': 'Ask anything about love, work, family or timing. Claude answers from the chart above and remembers your earlier questions until you change the chart.',
+    'qa.q': 'Your question', 'qa.ph': 'When is a good time to change jobs?', 'qa.go': 'Ask', 'qa.wait': 'Thinking…', 'qa.fail': 'No answer came back. Try asking again.',
     'rd.wait': 'Reading the chart…', 'rd.rate': 'Too many readings just now. Try again in a minute.', 'rd.fail': 'The reading could not be written. Try again.',
     'rd.h': 'Personality|Love and relationships|Career and money|The year ahead ({yr})|This month|Kundli match',
     // From astro.js: Pitra, yogas and doshas (why, cancel and rule texts)

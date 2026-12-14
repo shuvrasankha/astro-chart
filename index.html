@@ -127,6 +127,14 @@ td small{color:var(--mute);font-size:13px}
 @media(max-width:700px){.year{grid-template-columns:minmax(0,1fr)}}
 #reading{margin-top:22px;max-width:74ch;display:grid;gap:12px}
 #reading h3{margin-top:12px;color:var(--acc)}
+#qaBox{margin-top:40px;max-width:74ch}
+#qa{display:grid;gap:14px;margin-top:16px}
+#qa>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px;display:grid;gap:10px}
+#qa .q{font-weight:600;color:var(--soft)}
+.qaf{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:16px;align-items:end}
+.qaf textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;resize:vertical;min-height:48px}
+.qaf textarea:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.qaf .go{width:auto;padding:8px 22px}
 #askBtn{width:auto;padding-inline:26px;margin-top:18px}
 footer{color:var(--mute);font-size:14px}
 /* Birth sky panorama */
@@ -376,6 +384,12 @@ footer{color:var(--mute);font-size:14px}
 <p data-i="rd.lede" class="lede">Claude reads the whole chart and today's sky together and writes a personal reading: character, love, work and the year ahead, plus your kundli match once you have matched two charts above.</p>
 <button data-i="rd.go" class="go" id="askBtn" type="button">Write my reading</button>
 <div id="reading" aria-live="polite"></div>
+<div id="qaBox">
+<h3 data-i="qa.h">Ask about your chart</h3>
+<p class="note" data-i="qa.lede">Ask anything about love, work, family or timing. Claude answers from the chart above and remembers your earlier questions until you change the chart.</p>
+<div id="qa" aria-live="polite"></div>
+<form id="qaF" class="qaf"><label for="qaQ" class="sr" data-i="qa.q">Your question</label><textarea id="qaQ" rows="2" maxlength="500" placeholder="When is a good time to change jobs?" data-ip="qa.ph"></textarea><button type="submit" class="go" id="qaGo" data-i="qa.go">Ask</button></form>
+</div>
 </div>
 </section>
 
@@ -465,6 +479,7 @@ function run(v, sample) {
   const natal = Astro.chart(utc, v.lat, v.lng, sid);
   const now = Astro.chart(new Date(), v.lat, v.lng, sid);
   cur = {v, natal, now, utc, sample};
+  $('qa').replaceChildren(); // answers belong to the chart they were asked about
   draw(natal, v.notime);
   sky();
   const when = new Date(y, mo - 1, d).toLocaleDateString(I18N.locale(), {day:'numeric', month:'long', year:'numeric'});
@@ -1040,10 +1055,8 @@ let ctl = null;
 (window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).then(sample => {
   if (!sample) return;
   $('ai').hidden = $('aiLink').hidden = false;
-  $('askBtn').onclick = async () => {
-    if (!cur) return;
-    ctl?.abort(); ctl = new AbortController();
-    const {v, natal, now} = cur, out = $('reading');
+  const facts = () => {
+    const {v, natal, now} = cur;
     const line = p => `${p.name}: ${dm(p.deg)} ${S[p.sign]}${p.retro && p.name !== 'North Node' ? ' retrograde' : ''}${v.notime ? '' : `, house ${p.house}`}`;
     const chart = natal.planets.map(line).join('\n') + (v.notime ? '\nBirth time unknown: no rising sign or houses.' : `\nAscendant: ${dm(natal.asc.deg)} ${S[natal.asc.sign]}\nMidheaven: ${dm(natal.mc.deg)} ${S[natal.mc.sign]}`);
     const trans = cur.transits.map(a => `Transiting ${a.p.name} ${a.type} natal ${a.q.name} (orb ${a.orb.toFixed(1)}°)`).join('\n') || 'none close';
@@ -1067,9 +1080,14 @@ let ctl = null;
     const yl = (kind, st) => cur.yogas.filter(r => r.kind === kind && r.status === st).map(r => `${r.name} (${me(r.why)}${r.cancel ? ` Cancelled: ${me(r.cancel)}` : ''})`).join('; ') || 'none';
     const ygLine = `\nYogas present: ${yl('yoga', 'present')}.\nOther doshas present: ${yl('dosha', 'present')}. Cancelled: ${yl('dosha', 'cancelled')}.`;
     const vedicLine = `Moon nakshatra: ${natal.planets[1].nak.name} pada ${natal.planets[1].nak.pada}.` + (md ? ` Current Vimshottari period: ${md.lord} mahadasha (${md.start.getFullYear()}–${md.end.getFullYear()}), ${ad.lord} antardasha until ${myEn(ad.end)}.` : '');
-    const L = I18N.L();
+    return {M, yr, natal, text:`Birth chart:\n${chart}\n${vedicLine}\n${d9Line}\n${mangLine}${ksLine}${pdLine}${ygLine}${ssLine}${dhLine}${matchLine}\n\nToday is ${new Date().toDateString()}. Current transits to the chart:\n${trans}\nTransiting Jupiter is in ${S[now.planets[5].sign]}, Saturn in ${S[now.planets[6].sign]}.`};
+  };
+  $('askBtn').onclick = async () => {
+    if (!cur) return;
+    ctl?.abort(); ctl = new AbortController();
+    const {M, yr, natal, text} = facts(), out = $('reading'), L = I18N.L();
     const langLine = I18N.lang === 'en' ? '' : `\n\nWrite the whole reading in ${L.english} (${L.name}), in natural, everyday ${L.english} as a native speaker would write it, in its own script. Use these headings, in this order, in place of the English ones: ${t('rd.h', {yr}).split('|').slice(0, M ? 6 : 5).join(' | ')}. Planet, sign, nakshatra, yoga and dosha names may follow common ${L.english} usage.`;
-    const prompt = `You are a warm, perceptive astrologer. Write a personal reading for this ${natal.sidereal ? 'Vedic sidereal (Lahiri)' : 'Western tropical'} birth chart. Whole-sign houses.\n\nBirth chart:\n${chart}\n${vedicLine}\n${d9Line}\n${mangLine}${ksLine}${pdLine}${ygLine}${ssLine}${dhLine}${matchLine}\n\nToday is ${new Date().toDateString()}. Current transits to the chart:\n${trans}\nTransiting Jupiter is in ${S[now.planets[5].sign]}, Saturn in ${S[now.planets[6].sign]}.\n\nWrite about ${M ? 700 : 550} words in ${M ? 'six' : 'five'} sections with these headings, each on its own line starting with "## ": Personality, Love and relationships, Career and money, The year ahead (${yr}), This month${M ? ', Kundli match' : ''}.${M ? ' In Kundli match, explain what the total means, the strongest and weakest kootas, any Nadi or Bhakoot dosha and the Manglik comparison, in a balanced way: a score guides a decision and does not settle it.' : ''} Refer to specific placements by name, and use the nakshatra, current dasha, Sade Sati and Dhaiya status in the year ahead and this month. In Love and relationships, draw on the Navamsa (D9): its Lagna, Venus, and any vargottama planets listed (they are strengthened), and mention the Manglik, Kaal Sarp and Pitra dosha results plainly and without alarm. Weave the yogas and other doshas listed into the sections they suit (Raja and Mahapurusha yogas into career, for example), as balance rather than a list of afflictions. Be concrete and kind; make clear predictions as astrology would, without hedging every sentence. Plain text only: no bold, bullets or other markdown besides the headings. No closing disclaimer.${langLine}`;
+    const prompt = `You are a warm, perceptive astrologer. Write a personal reading for this ${natal.sidereal ? 'Vedic sidereal (Lahiri)' : 'Western tropical'} birth chart. Whole-sign houses.\n\n${text}\n\nWrite about ${M ? 700 : 550} words in ${M ? 'six' : 'five'} sections with these headings, each on its own line starting with "## ": Personality, Love and relationships, Career and money, The year ahead (${yr}), This month${M ? ', Kundli match' : ''}.${M ? ' In Kundli match, explain what the total means, the strongest and weakest kootas, any Nadi or Bhakoot dosha and the Manglik comparison, in a balanced way: a score guides a decision and does not settle it.' : ''} Refer to specific placements by name, and use the nakshatra, current dasha, Sade Sati and Dhaiya status in the year ahead and this month. In Love and relationships, draw on the Navamsa (D9): its Lagna, Venus, and any vargottama planets listed (they are strengthened), and mention the Manglik, Kaal Sarp and Pitra dosha results plainly and without alarm. Weave the yogas and other doshas listed into the sections they suit (Raja and Mahapurusha yogas into career, for example), as balance rather than a list of afflictions. Be concrete and kind; make clear predictions as astrology would, without hedging every sentence. Plain text only: no bold, bullets or other markdown besides the headings. No closing disclaimer.${langLine}`;
     $('askBtn').disabled = true;
     out.textContent = t('rd.wait');
     const show = text => { out.replaceChildren(...text.split('\n').filter(l => l.trim()).map(l => { const el = document.createElement(l.startsWith('## ') ? 'h3' : 'p'); el.textContent = l.replace(/^## /, '').replace(/\*\*/g, ''); return el; })); };
@@ -1081,6 +1099,31 @@ let ctl = null;
       else if (e?.name !== 'AbortError') out.textContent = t(e?.code === 'rate_limited' ? 'rd.rate' : 'rd.fail');
     } finally { $('askBtn').disabled = false; }
   };
+  // Questions: each answer sees the chart and the last few questions asked about it.
+  let turns = [], turnsFor = null, qctl = null;
+  $('qaF').onsubmit = async e => {
+    e.preventDefault();
+    const q = $('qaQ').value.trim();
+    if (!cur || !q || $('qaGo').disabled) return;
+    if (turnsFor !== cur) { turns = []; turnsFor = cur; }
+    qctl?.abort(); qctl = new AbortController();
+    const {natal, text} = facts(), L = I18N.L(), mine = turnsFor;
+    const past = turns.slice(-6).map(x => `Q: ${x.q}\nA: ${x.a}`).join('\n\n');
+    const prompt = `You are a warm, perceptive astrologer answering a question about this ${natal.sidereal ? 'Vedic sidereal (Lahiri)' : 'Western tropical'} birth chart. Whole-sign houses.\n\n${text}\n\n${past ? `Earlier in this conversation:\n${past}\n\n` : ''}Question: ${q}\n\nAnswer it directly in 80 to 200 words, as astrology would, naming the placements, dasha periods, Sade Sati, Dhaiya or transits that bear on it; for timing, give years or months from the periods above. If the question is not about this chart or astrology, say in one sentence that you can only answer questions about the chart. For health, legal or money decisions, give the astrological view and suggest also asking a qualified professional. Plain text only: no markdown, bullets or headings. Answer in the language the question is written in${I18N.lang === 'en' ? '' : `; if that is unclear, in ${L.english} (${L.name}), in its own script`}.`;
+    const item = document.createElement('div'), qp = document.createElement('p'), ans = document.createElement('div');
+    qp.className = 'q'; qp.textContent = q; ans.textContent = t('qa.wait'); item.append(qp, ans); $('qa').append(item);
+    const show = s => ans.replaceChildren(...s.split('\n').filter(l => l.trim()).map(l => { const el = document.createElement('p'); el.textContent = l.replace(/\*\*/g, ''); return el; }));
+    $('qaGo').disabled = true; $('qaQ').value = '';
+    try {
+      const r = await sample(prompt, {signal:qctl.signal, onText:({text}) => show(text)});
+      show(r.text);
+      if (turnsFor === mine) turns.push({q, a:r.text});
+    } catch (x) {
+      if (x?.code === 'not_granted') { $('ai').hidden = $('aiLink').hidden = true; }
+      else if (x?.name !== 'AbortError') { ans.textContent = t(x?.code === 'rate_limited' ? 'rd.rate' : 'qa.fail'); $('qaQ').value = q; }
+    } finally { $('qaGo').disabled = false; }
+  };
+  $('qaQ').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('qaF').requestSubmit(); } };
 });
 }
 </script>
