@@ -121,6 +121,7 @@ td small{color:var(--mute);font-size:13px}
 .list{display:grid;gap:18px;margin-top:18px}
 .item b{display:block;font-weight:600}
 .item span{color:var(--mute)}
+.item span.mean{display:block;color:var(--ink);margin:2px 0}.item span.mean+span{font-size:.88em}
 #transits{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(14px,2vw,20px)}
 .year{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-top:26px}
 .year .note{grid-column:1/-1;background:none;border:0;padding:0}
@@ -916,7 +917,7 @@ function yogaList(c, notime) {
     const rs = rows.filter(r => r.kind === kind), on = rs.filter(r => r.status === 'present'), cx = rs.filter(r => r.status === 'cancelled');
     const off = rs.filter(r => r.status === 'absent'), un = rs.filter(r => r.status === 'untested'), names = xs => ({join:', ', items:xs.map(r => r.name)});
     $(title).textContent = (on.length ? t(pre + (on.length === 1 ? '.found1' : '.foundN'), {n:on.length}) : t(pre + '.none')) + (cx.length ? t('yl.cx', {n:cx.length}) : '');
-    $(list).innerHTML = on.concat(cx).map(r => `<div class="item"><b>${esc(T(r.name))}${r.status === 'cancelled' ? esc(t('yl.cxTag')) : ''}</b><span>${esc(m(r.why))}${r.cancel ? esc(t('yl.cancel', {x:r.cancel})) : ''}</span></div>`).join('')
+    $(list).innerHTML = on.concat(cx).map(r => `<div class="item"><b>${esc(T(r.name))}${r.status === 'cancelled' ? esc(t('yl.cxTag')) : ''}</b><span class="mean">${esc(t('mean.' + r.name))}</span><span>${esc(m(r.why))}${r.cancel ? esc(t('yl.cancel', {x:r.cancel})) : ''}</span></div>`).join('')
       + (off.length ? `<p class="note">${esc(t('yl.absent', {names:names(off)}))}</p>` : '')
       + (un.length ? `<p class="note">${esc(t('yl.untested', {names:names(un)}))}</p>` : '')
       + `<details><summary>${esc(t('yl.rules'))}</summary>${rs.map(r => `<p class="note"><b>${esc(t('yl.rule', {name:r.name}))}</b> ${esc(m(r.rule))}</p>`).join('')}</details>`;
