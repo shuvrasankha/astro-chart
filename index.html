@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;600&family=Noto+Sans+Symbols+2&display=swap">
 <style>
-/* Night indigo with marigold and vermilion, from Indian astrology's own colours; Fraunces + Inter, Tiro serifs for Indian scripts.
+/* Black space with marigold and vermilion, from Indian astrology's own colours; Fraunces + Inter, Tiro serifs for Indian scripts.
    One dark palette in both themes: a night subject. Planets carry their Navagraha colours (PC in the script). */
-:root{color-scheme:dark;--bg:#0D1130;--band:#121840;--panel:#19204C;--line:#2D3670;--ink:#F8F3E8;--mute:#ADB2D0;--acc:#F7B538;--soft:#F2CE8C;--warn:#FF6A4D;--btn:#F2A33A;--btn2:#F7B95E;--hi:rgba(247,181,56,.15);--asc:#5EEAD4;--sans:Inter,system-ui,sans-serif;--serif:Fraunces,Georgia,serif}
+:root{color-scheme:dark;--bg:#000;--band:transparent;--panel:#0B0C16;--line:#262A3E;--ink:#F6F3EC;--mute:#A9ADC2;--acc:#F7B538;--soft:#F2CE8C;--warn:#FF6A4D;--btn:#F2A33A;--btn2:#F7B95E;--hi:rgba(247,181,56,.15);--asc:#5EEAD4;--sans:Inter,system-ui,sans-serif;--serif:Fraunces,Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
@@ -33,7 +33,6 @@ nav .scroll a[hidden]{display:none}
 .wrap{position:relative;max-width:1240px;margin:0 auto}
 .alt{background:var(--band)}
 header{overflow:hidden}
-#stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .lede{color:var(--mute);max-width:62ch;margin-top:12px;font-size:17px}
 .hero{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:32px}
 @media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -171,12 +170,44 @@ footer{color:var(--mute);font-size:14px}
 #ring{width:150px;height:150px;flex:none}
 .koota b s{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:baseline}
 @media(max-width:600px){table{font-size:14px}}
+/* Black space, in 3D: the page sits on a moving starfield (#space, drawn in script) */
+body{background:#000}
+#space{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
+nav{background:rgba(0,0,0,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom-color:rgba(255,255,255,.07)}
+.alt{background:linear-gradient(180deg,transparent,rgba(110,120,255,.035) 18%,rgba(110,120,255,.035) 82%,transparent)}
+#f,.three>div,.kundli,#vedic .cols>div,.person,#mOut>*,.year>div,#transits .item,#ai .wrap>#reading:not(:empty),#qa>div{
+  background:radial-gradient(520px circle at var(--mx,50%) var(--my,-20%),rgba(247,181,56,.075),transparent 55%),linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.012) 55%),rgba(6,7,13,.84);
+  border-color:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -34px #000,0 0 0 1px rgba(0,0,0,.6);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s;will-change:transform}
+.three>div:hover,.person:hover,.kundli:hover,#vedic .cols>div:hover,.year>div:hover,#transits .item:hover{border-color:rgba(247,181,56,.35)}
+input,select,.qaf textarea{background:rgba(0,0,0,.55)}
+.go{box-shadow:0 0 0 0 rgba(247,181,56,0);transition:box-shadow .3s,background-color .2s,transform .2s}
+.go:hover{box-shadow:0 0 28px -4px rgba(247,181,56,.6);transform:translateY(-1px)}
+h1{background:linear-gradient(100deg,var(--ink) 35%,var(--acc) 50%,var(--ink) 65%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 9s ease-in-out infinite}
+@keyframes shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+#sky{background:#02030A;border-color:rgba(255,255,255,.09);box-shadow:0 30px 70px -40px rgba(90,110,255,.45)}
+/* The wheel floats over a tilted, turning orrery */
+.wheel{position:relative;perspective:1100px}
+.wheel svg{position:relative;z-index:1;animation:float 9s ease-in-out infinite;transition:transform .4s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 30px 50px rgba(0,0,0,.8))}
+@keyframes float{50%{translate:0 -10px}}
+.orrery{position:absolute;left:50%;top:46%;width:min(150%,820px);aspect-ratio:1;translate:-50% -50%;transform:rotateX(74deg) rotateZ(0);transform-style:preserve-3d;pointer-events:none;z-index:0}
+.orrery i{position:absolute;inset:var(--k);border:1px solid rgba(247,181,56,.32);border-radius:50%;animation:orbit var(--t) linear infinite}
+.orrery i::before{content:'';position:absolute;top:-5px;left:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 14px 2px var(--c)}
+.orrery i:nth-child(1){--k:0;--t:90s;--c:#9DB0FF}
+.orrery i:nth-child(2){--k:11%;--t:60s;--c:#F7B538;border-color:rgba(157,176,255,.28)}
+.orrery i:nth-child(3){--k:22%;--t:38s;--c:#FF6A4D}
+.orrery i:nth-child(4){--k:33%;--t:24s;--c:#5EEAD4;border-style:dashed;border-color:rgba(255,255,255,.2)}
+@keyframes orbit{to{rotate:360deg}}
+@media(max-width:780px){.orrery{width:125%}}
+/* Sections rise into place (no tilt: a tall section tipped in 3D throws its top edge off screen) */
+.rise{opacity:0;transform:translateY(40px) scale(.985);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.rise.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){h1{animation:none}.rise{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <nav aria-label="Sections" data-ia="nav.a"><b data-i="app.title">Birth chart reader</b><div class="scroll"><a data-i="nav.chart" href="#top">Chart</a><a data-i="nav.signs" href="#core">Signs</a><a data-i="nav.vedic" href="#vedic">Vedic</a><a data-i="nav.match" href="#match">Matching</a><a data-i="nav.today" href="#today">Today</a><a data-i="nav.reading" href="#ai" id="aiLink" hidden>Reading</a><a data-i="nav.ask" href="#ask" id="askLink" hidden>Ask</a></div><select id="lang" aria-label="Language" data-ia="lang.label"></select></nav>
 <header class="band" id="top">
-<svg id="stars" aria-hidden="true"></svg>
 <div class="wrap">
 <h1 data-i="hero.h1">Your sky at the moment you were born</h1>
 <p data-i="hero.lede" class="lede">Enter your birth date, time and place. The planets are computed from astronomical data for that exact minute and spot on Earth, then read the way astrologers read them.</p>
@@ -207,6 +238,7 @@ footer{color:var(--mute);font-size:14px}
 <p class="err" id="err" role="alert"></p>
 </form>
 <div class="wheel">
+<div class="orrery" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <svg id="wheel" viewBox="0 0 400 400" role="img" aria-label="Birth chart wheel" data-ia="f.wheelA"></svg>
 <p class="note" id="who"></p>
 <button type="button" id="cardBtn" class="ghost" data-i="card.go" hidden>Save chart card</button>
@@ -442,9 +474,69 @@ const ord = n => n + (['th','st','nd','rd'][n % 10 > 3 || ~~(n / 10) === 1 ? 0 :
 const dm = d => `${Math.floor(d)}°${String(Math.floor((d % 1) * 60)).padStart(2, '0')}′`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// Starfield behind the header: static, seeded, decorative only.
-{ let x = 7; const r = () => (x = (x * 16807) % 2147483647) / 2147483647;
-  $('stars').innerHTML = Array.from({length:160}, () => `<circle cx="${(r() * 100).toFixed(2)}%" cy="${(r() * 100).toFixed(2)}%" r="${(r() ** 3 * 1.4 + .35).toFixed(2)}" fill="#fff" opacity="${(r() * .55 + .15).toFixed(2)}"/>`).join(''); }
+// Space behind the whole page: stars in 3D flying slowly toward the viewer, nebula glow, the odd shooting star,
+// with mouse and scroll parallax. Decorative only; one still frame when reduced motion is asked for.
+if (!/jsdom/.test(navigator.userAgent)) {
+  const cv = Object.assign(document.createElement('canvas'), {id:'space'}); cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
+  const g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  let w, h, dpr, stars = [], neb, mx = 0, my = 0, tx = 0, ty = 0, rot = 0, last = 0, shoot = null, nextShoot = 4;
+  const TINT = ['255,255,255', '255,255,255', '255,255,255', '200,215,255', '255,228,190', '255,205,150'];
+  const fit = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(900, Math.round(w * h / 1700));
+    stars = Array.from({length:n}, () => ({x:Math.random() * 2 - 1, y:Math.random() * 2 - 1, z:Math.random(), c:TINT[Math.random() * TINT.length | 0], p:Math.random() * 6.3}));
+    neb = document.createElement('canvas'); neb.width = w; neb.height = h; const n2 = neb.getContext('2d');
+    for (const [x, y, r, c] of [[.18, .22, .55, '88,70,200'], [.85, .35, .5, '40,90,190'], [.6, .9, .6, '190,90,40'], [.05, .8, .4, '120,40,140']]) {
+      const gr = n2.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * Math.max(w, h));
+      gr.addColorStop(0, `rgba(${c},.16)`); gr.addColorStop(1, `rgba(${c},0)`); n2.fillStyle = gr; n2.fillRect(0, 0, w, h);
+    }
+  };
+  const frame = t => {
+    const dt = Math.min((t - last) / 1000 || 0, .05); last = t;
+    tx += (mx - tx) * .04; ty += (my - ty) * .04; rot += dt * .006;
+    g.clearRect(0, 0, w, h);
+    const sc = scrollY || 0;
+    g.drawImage(neb, -tx * 12, -ty * 12 - (sc * .02) % h);
+    const f = Math.max(w, h) * .55, cx = w / 2, cy = h / 2, co = Math.cos(rot), si = Math.sin(rot);
+    for (const s of stars) {
+      s.z -= dt * .022; if (s.z <= .02) { s.z = 1; s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; }
+      const x = s.x * co - s.y * si, y = s.x * si + s.y * co;
+      const px = cx + x / s.z * f * .5 - tx * 30 * (1 - s.z), py = ((cy + y / s.z * f * .5 - ty * 30 * (1 - s.z) - sc * .08 * (1 - s.z)) % h + h) % h;
+      if (px < -4 || px > w + 4) continue;
+      const k = 1 - s.z, a = Math.min(1, k * 1.5) * (.75 + .25 * Math.sin(t / 700 + s.p));
+      g.fillStyle = `rgba(${s.c},${a.toFixed(3)})`; g.beginPath(); g.arc(px, py, k * k * 2.2 + .35, 0, 6.3); g.fill();
+    }
+    if ((nextShoot -= dt) < 0 && !shoot) { shoot = {x:Math.random() * w * .8, y:Math.random() * h * .4, l:0}; nextShoot = 6 + Math.random() * 8; }
+    if (shoot) {
+      shoot.l += dt; const p = shoot.l / .9, x = shoot.x + p * 420, y = shoot.y + p * 170, gr = g.createLinearGradient(x - 160, y - 65, x, y);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, `rgba(255,236,200,${(1 - p).toFixed(2)})`);
+      g.strokeStyle = gr; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 160, y - 65); g.lineTo(x, y); g.stroke(); if (p >= 1) shoot = null;
+    }
+    if (!still.matches) requestAnimationFrame(frame);
+  };
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, {passive:true});
+  addEventListener('resize', () => { fit(); if (still.matches) frame(performance.now()); });
+  still.addEventListener?.('change', () => requestAnimationFrame(frame));
+  fit(); requestAnimationFrame(frame);
+}
+
+// Cards tilt toward the mouse and catch a light where it points; sections rise into place on first view.
+{ const TILT = '.three>div,.person,.kundli,#vedic .cols>div,.year>div,#transits .item,#f,#qa>div,.wheel svg';
+  let tc = null; const reset = () => { if (tc) { tc.style.transform = ''; tc = null; } };
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = e.target.closest?.(TILT); if (c !== tc) reset(); if (!c) return; tc = c;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, d = c.matches('#f') ? 2 : 5;
+    c.style.transform = `perspective(1000px) rotateX(${((.5 - y) * d).toFixed(2)}deg) rotateY(${((x - .5) * d).toFixed(2)}deg)`;
+    c.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+  }, {passive:true});
+  document.addEventListener('pointerleave', reset);
+  if (window.IntersectionObserver && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('section.band>.wrap').forEach(el => { el.classList.add('rise'); io.observe(el); });
+  }
+}
 
 // City list and zone picker. City and zone names stay in English in every language.
 const label = c => `${c[0]}, ${c[1]}`;
@@ -556,7 +648,7 @@ function sky() {
   const az0 = up.length ? (Math.atan2(up.reduce((a, p) => a + Math.sin(p.h[0] * RD), 0), up.reduce((a, p) => a + Math.cos(p.h[0] * RD), 0)) / RD + 360) % 360 : v.lat >= 0 ? 180 : 0;
   const hy = H - 26, k = (hy - 10) / 75, span = Math.min(360, W / k); // pixels per degree, same both ways
   const X = az => { const d = ((az - az0 + 540) % 360) - 180; return Math.abs(d) > span / 2 ? null : W / 2 + d * k; }, Y = alt => hy - alt * k;
-  const fill = sunAlt > 0 ? '#2A3F7E' : sunAlt > -12 ? '#1A2357' : '#0D1130';
+  const fill = sunAlt > 0 ? '#2A3F7E' : sunAlt > -12 ? '#141A40' : '#04050D';
   let o = `<rect width="${W}" height="${H}" fill="${fill}"/>`;
   for (const ln of SKY.lines) { let prev = null;
     for (const [ra, dec] of ln) { const [az, alt] = hz(ra, dec), x = X(az), pt = alt > 0 && x != null ? [x, Y(alt)] : null;
@@ -570,7 +662,7 @@ function sky() {
   // Planets above the horizon; each label takes the first spot (above, below, then further out) clear of earlier labels and dots.
   const ps = up.map(p => ({...p, x:X(p.h[0]), y:Y(p.h[1]), r:p.n === 'Sun' || p.n === 'Moon' ? 9 : 6})).filter(p => p.x != null), boxes = [];
   const hit = (x, y, w) => boxes.some(b => Math.abs(b.x - x) < (b.w + w) / 2 + 4 && Math.abs(b.y - y) < 15) || ps.some(q => Math.abs(q.x - x) < w / 2 + q.r && y - 11 < q.y + q.r && y + 3 > q.y - q.r);
-  for (const p of ps) o += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r}" fill="${PC[p.n]}" stroke="#0D1130" stroke-width="1.5"/>`;
+  for (const p of ps) o += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r}" fill="${PC[p.n]}" stroke="#04050D" stroke-width="1.5"/>`;
   for (const p of ps) { const name = T(p.n), w = name.length * 7.5;
     const side = p.r + w / 2 + 5, ys = [[0, p.y - p.r - 6], [0, p.y + p.r + 14], [side, p.y + 4], [-side, p.y + 4], [0, p.y - p.r - 22], [0, p.y - p.r - 38]].map(([dx, y]) => [p.x + dx, Math.min(hy - 4, Math.max(14, y))]);
     const [lx, ly] = ys.find(([x, y]) => !hit(x, y, w)) ?? ys[0]; boxes.push({x:lx, y:ly, w});
@@ -788,7 +880,7 @@ async function card() {
   try { await Promise.all([`500 64px ${serif}`, `600 28px ${sans}`, `400 26px ${sans}`].map(f => document.fonts.load(f))); } catch (e) {}
   const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const g = cv.getContext('2d');
   const txt = (s, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(nd(s), x, y); };
-  g.fillStyle = '#0D1130'; g.fillRect(0, 0, 1080, 1350);
+  g.fillStyle = '#04050D'; g.fillRect(0, 0, 1080, 1350);
   let x = 7; const r = () => (x = (x * 16807) % 2147483647) / 2147483647; // the header's seeded stars
   for (let i = 0; i < 220; i++) { g.globalAlpha = r() * .5 + .15; g.fillStyle = '#fff'; g.beginPath(); g.arc(r() * 1080, r() * 1350, r() ** 3 * 2.2 + .6, 0, 7); g.fill(); }
   g.globalAlpha = 1;
