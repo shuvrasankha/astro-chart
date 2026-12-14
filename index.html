@@ -134,7 +134,9 @@ td small{color:var(--mute);font-size:13px}
 .qaf{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:16px;align-items:end}
 .qaf textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;resize:vertical;min-height:48px}
 .qaf textarea:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.qaf .go{width:auto;padding:8px 22px}
+.qaf button{width:auto;padding:8px 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{width:auto;min-height:40px;padding:6px 14px;font-size:15px;border-radius:999px}
 #askBtn{width:auto;padding-inline:26px;margin-top:18px}
 footer{color:var(--mute);font-size:14px}
 /* Birth sky panorama */
@@ -169,7 +171,7 @@ footer{color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
-<nav aria-label="Sections" data-ia="nav.a"><b data-i="app.title">Birth chart reader</b><div class="scroll"><a data-i="nav.chart" href="#top">Chart</a><a data-i="nav.signs" href="#core">Signs</a><a data-i="nav.vedic" href="#vedic">Vedic</a><a data-i="nav.match" href="#match">Matching</a><a data-i="nav.today" href="#today">Today</a><a data-i="nav.reading" href="#ai" id="aiLink" hidden>Reading</a></div><select id="lang" aria-label="Language" data-ia="lang.label"></select></nav>
+<nav aria-label="Sections" data-ia="nav.a"><b data-i="app.title">Birth chart reader</b><div class="scroll"><a data-i="nav.chart" href="#top">Chart</a><a data-i="nav.signs" href="#core">Signs</a><a data-i="nav.vedic" href="#vedic">Vedic</a><a data-i="nav.match" href="#match">Matching</a><a data-i="nav.today" href="#today">Today</a><a data-i="nav.reading" href="#ai" id="aiLink" hidden>Reading</a><a data-i="nav.ask" href="#qaBox" id="askLink" hidden>Ask</a></div><select id="lang" aria-label="Language" data-ia="lang.label"></select></nav>
 <header class="band" id="top">
 <svg id="stars" aria-hidden="true"></svg>
 <div class="wrap">
@@ -387,6 +389,7 @@ footer{color:var(--mute);font-size:14px}
 <div id="qaBox">
 <h3 data-i="qa.h">Ask about your chart</h3>
 <p class="note" data-i="qa.lede">Ask anything about love, work, family or timing. Claude answers from the chart above and remembers your earlier questions until you change the chart.</p>
+<div id="qaS" class="chips"><button type="button" class="ghost" data-i="qa.s1">What does my chart say about my career?</button><button type="button" class="ghost" data-i="qa.s2">When is a good time for marriage?</button><button type="button" class="ghost" data-i="qa.s3">What should I watch for this year?</button><button type="button" class="ghost" data-i="qa.s4">What are my biggest strengths?</button></div>
 <div id="qa" aria-live="polite"></div>
 <form id="qaF" class="qaf"><label for="qaQ" class="sr" data-i="qa.q">Your question</label><textarea id="qaQ" rows="2" maxlength="500" placeholder="When is a good time to change jobs?" data-ip="qa.ph"></textarea><button type="submit" class="go" id="qaGo" data-i="qa.go">Ask</button></form>
 </div>
@@ -1054,7 +1057,11 @@ if (!READY.includes(savedLang) || savedLang === 'en') { applyLang(); start(); } 
 let ctl = null;
 (window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).then(sample => {
   if (!sample) return;
-  $('ai').hidden = $('aiLink').hidden = false;
+  $('ai').hidden = $('aiLink').hidden = $('askLink').hidden = false;
+  // Codes after which Claude stays unavailable in this view: hide the feature, never re-ask.
+  const GONE = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
+  const hideAi = () => { $('ai').hidden = $('aiLink').hidden = $('askLink').hidden = true; };
+  const errText = e => t(e?.code === 'rate_limited' ? 'rd.rate' : e?.code === 'session_expired' ? 'qa.signin' : 'qa.fail');
   const facts = () => {
     const {v, natal, now} = cur;
     const line = p => `${p.name}: ${dm(p.deg)} ${S[p.sign]}${p.retro && p.name !== 'North Node' ? ' retrograde' : ''}${v.notime ? '' : `, house ${p.house}`}`;
@@ -1095,34 +1102,40 @@ let ctl = null;
       const r = await sample(prompt, {signal:ctl.signal, onText:({text}) => show(text)});
       show(r.text);
     } catch (e) {
-      if (e?.code === 'not_granted') { $('ai').hidden = $('aiLink').hidden = true; }
-      else if (e?.name !== 'AbortError') out.textContent = t(e?.code === 'rate_limited' ? 'rd.rate' : 'rd.fail');
+      if (GONE.includes(e?.code)) hideAi();
+      else if (e?.code === 'cancelled') { if (e.text) show(e.text); }
+      else if (e?.code === 'refused') out.textContent = t('qa.refused');
+      else { if (e?.text) show(e.text); out.append(Object.assign(document.createElement('p'), {className:'note', textContent:errText(e)})); }
     } finally { $('askBtn').disabled = false; }
   };
-  // Questions: each answer sees the chart and the last few questions asked about it.
+  // Questions: a chat whose first turn is the instructions and the chart; later turns are the viewer's questions and Claude's answers.
   let turns = [], turnsFor = null, qctl = null;
-  $('qaF').onsubmit = async e => {
-    e.preventDefault();
-    const q = $('qaQ').value.trim();
-    if (!cur || !q || $('qaGo').disabled) return;
+  const busy = on => { $('qaGo').textContent = t(on ? 'qa.stop' : 'qa.go'); $('qaGo').classList.toggle('ghost', on); $('qaGo').classList.toggle('go', !on); };
+  const ask = async q => {
+    if (!cur || !q) return;
     if (turnsFor !== cur) { turns = []; turnsFor = cur; }
-    qctl?.abort(); qctl = new AbortController();
-    const {natal, text} = facts(), L = I18N.L(), mine = turnsFor;
-    const past = turns.slice(-6).map(x => `Q: ${x.q}\nA: ${x.a}`).join('\n\n');
-    const prompt = `You are a warm, perceptive astrologer answering a question about this ${natal.sidereal ? 'Vedic sidereal (Lahiri)' : 'Western tropical'} birth chart. Whole-sign houses.\n\n${text}\n\n${past ? `Earlier in this conversation:\n${past}\n\n` : ''}Question: ${q}\n\nAnswer it directly in 80 to 200 words, as astrology would, naming the placements, dasha periods, Sade Sati, Dhaiya or transits that bear on it; for timing, give years or months from the periods above. If the question is not about this chart or astrology, say in one sentence that you can only answer questions about the chart. For health, legal or money decisions, give the astrological view and suggest also asking a qualified professional. Plain text only: no markdown, bullets or headings. Answer in the language the question is written in${I18N.lang === 'en' ? '' : `; if that is unclear, in ${L.english} (${L.name}), in its own script`}.`;
+    const {natal, text} = facts(), L = I18N.L(), mine = cur, ctl2 = qctl = new AbortController();
+    const rules = `You are a warm, perceptive astrologer. The viewer will ask questions about this ${natal.sidereal ? 'Vedic sidereal (Lahiri)' : 'Western tropical'} birth chart (whole-sign houses), which is theirs unless they say otherwise.\n\n${text}\n\nAnswer each question directly in 80 to 200 words, as astrology would, naming the placements, dasha periods, Sade Sati, Dhaiya or transits that bear on it; for timing, give years or months from the periods above. Follow-up questions build on the earlier answers. If a question is not about this chart or astrology, say in one sentence that you can only answer questions about the chart. For health, legal or money decisions, give the astrological view and suggest also asking a qualified professional. Plain text only: no markdown, bullets or headings. Answer in the language the question is written in${I18N.lang === 'en' ? '' : `; if that is unclear, in ${L.english} (${L.name}), in its own script`}.`;
+    const input = [{role:'user', content:rules}, ...turns.slice(-12), {role:'user', content:q}];
     const item = document.createElement('div'), qp = document.createElement('p'), ans = document.createElement('div');
     qp.className = 'q'; qp.textContent = q; ans.textContent = t('qa.wait'); item.append(qp, ans); $('qa').append(item);
-    const show = s => ans.replaceChildren(...s.split('\n').filter(l => l.trim()).map(l => { const el = document.createElement('p'); el.textContent = l.replace(/\*\*/g, ''); return el; }));
-    $('qaGo').disabled = true; $('qaQ').value = '';
+    item.scrollIntoView?.({block:'nearest'});
+    const show = s => ans.replaceChildren(...s.split('\n').filter(l => l.trim()).map(l => { const el = document.createElement('p'); el.textContent = l.replace(/\*\*/g, '').replace(/^#+\s*/, ''); return el; }));
+    const note = k => ans.append(Object.assign(document.createElement('p'), {className:'note', textContent:typeof k === 'string' ? t(k) : errText(k)}));
+    $('qaQ').value = ''; busy(true);
     try {
-      const r = await sample(prompt, {signal:qctl.signal, onText:({text}) => show(text)});
-      show(r.text);
-      if (turnsFor === mine) turns.push({q, a:r.text});
+      const r = await sample(input, {cache:false, signal:ctl2.signal, onText:({text}) => show(text)});
+      show(r.text); if (r.truncated) note('qa.cut');
+      if (turnsFor === mine) turns.push({role:'user', content:q}, {role:'assistant', content:r.text});
     } catch (x) {
-      if (x?.code === 'not_granted') { $('ai').hidden = $('aiLink').hidden = true; }
-      else if (x?.name !== 'AbortError') { ans.textContent = t(x?.code === 'rate_limited' ? 'rd.rate' : 'qa.fail'); $('qaQ').value = q; }
-    } finally { $('qaGo').disabled = false; }
+      if (GONE.includes(x?.code)) hideAi();
+      else if (x?.code === 'cancelled') { x.text ? show(x.text) : ans.replaceChildren(); note('qa.stopped'); }
+      else if (x?.code === 'refused') { ans.textContent = t('qa.refused'); }
+      else { x?.text ? show(x.text) : ans.replaceChildren(); note(x); if (!$('qaQ').value) $('qaQ').value = q; }
+    } finally { if (qctl === ctl2) { qctl = null; busy(false); } }
   };
+  $('qaF').onsubmit = e => { e.preventDefault(); if (qctl) qctl.abort(); else ask($('qaQ').value.trim()); };
+  $('qaS').onclick = e => { const b = e.target.closest('button'); if (b && !qctl) ask(b.textContent.trim()); };
   $('qaQ').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('qaF').requestSubmit(); } };
 });
 }
