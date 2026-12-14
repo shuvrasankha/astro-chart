@@ -8,7 +8,7 @@ Everything is computed in the browser; birth details are not sent anywhere. Plac
 
 ## Claude reading and questions
 
-On claude.ai the page uses the viewer's own Claude account. On this site, a visitor pastes their own Anthropic API key (from https://console.anthropic.com/settings/keys). The key stays in that browser's local storage and is sent only to api.anthropic.com, using the official Anthropic SDK loaded from jsDelivr (pinned to @anthropic-ai/sdk 1.20.0). Usage is billed to the visitor's Anthropic account.
+On claude.ai the page uses the viewer's own Claude account. On this site it uses [Puter.js](https://docs.puter.com/) (loaded from js.puter.com): the first time someone asks, Puter opens a pop-up to sign in or create a free Puter account, and Claude Sonnet 5.5 answers through that account's free monthly allowance. Nothing is billed to the site owner, and no API key is stored in the page.
 
 ## Credits
 

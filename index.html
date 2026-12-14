@@ -129,7 +129,7 @@ td small{color:var(--mute);font-size:13px}
 #reading h3{margin-top:12px;color:var(--acc)}
 #qaBox>*{max-width:74ch}
 #qaClear{justify-self:start;margin-top:14px}
-.keyf,.keyon{margin-top:16px;max-width:74ch}
+.keyon{margin-top:16px;max-width:74ch}
 .link{background:none;border:0;padding:0;min-height:0;width:auto;color:var(--acc);text-decoration:underline;cursor:pointer;font-size:inherit}
 #qa{display:grid;gap:14px;margin-top:16px}
 #qa>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px;display:grid;gap:10px}
@@ -403,7 +403,7 @@ footer{color:var(--mute);font-size:14px}
 </div>
 </section>
 
-<template id="keyT"><form class="keyf"><p class="note" data-i="key.lede">To use Claude on this site, paste your own Anthropic API key. It stays in this browser and is sent only to Anthropic; what you ask is billed to your Anthropic account.</p><div class="qaf"><label class="sr" data-i="key.label">Anthropic API key</label><input type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."><button type="submit" class="go" data-i="key.save">Save key</button></div><p class="note"><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" data-i="key.get">Get a key from the Anthropic Console</a></p></form><p class="note keyon" hidden><span data-i="key.saved">Using your saved Anthropic key.</span> <button type="button" class="link" data-i="key.forget">Forget my key</button></p></template>
+<template id="keyT"><p class="note keyon"><span data-i="pz.note">Off claude.ai, Claude answers through Puter for free: the first time, sign in or create a free Puter account in the pop-up. Each account gets a free monthly allowance.</span> <button type="button" class="link" data-i="pz.out" hidden>Sign out of Puter</button></p></template>
 <footer class="band"><div class="wrap" data-i="foot">Positions come from astronomy-engine and are accurate to well under a degree. The interpretations are traditional astrology, offered for reflection and fun, not as fact or advice.</div></footer>
 
 <dialog id="mapD" aria-labelledby="mapH">
@@ -1063,48 +1063,51 @@ if (!READY.includes(savedLang) || savedLang === 'en') { applyLang(); start(); } 
 
 // Optional: Claude writes a full reading. The prompt is English; for another language Claude is told to write in it.
 let ctl = null;
-// Off claude.ai there is no window.claude: visitors can paste their own Anthropic key, kept in localStorage and sent only to api.anthropic.com.
-const AKEY = 'astro.anthropicKey';
-const getKey = () => { try { return localStorage.getItem(AKEY) || ''; } catch (e) { return ''; } };
-let sdk = null;
+// Off claude.ai there is no window.claude: Claude answers through Puter (js.puter.com), where each visitor's free Puter account pays.
+// Puter.js loads at start so a sign-in pop-up can open straight from the Ask click.
+if (!window.claude?.use && !window.puter) document.head.append(Object.assign(document.createElement('script'), {src:'https://js.puter.com/v2/', onload:() => window.puterUi?.()}));
 // Same shape as claude.ai's sample(): (input, {signal, onText}) -> {text, truncated}; rejects {code, text?}.
-const keySample = async (input, o = {}) => {
-  const key = getKey(); if (!key) throw {code:'no_key'};
-  let stream, text = '';
+const puterSample = async (input, o = {}) => {
+  const P = window.puter; if (!P) throw {code:'no_network'};
+  let text = '';
   try {
-    sdk ||= window.AnthropicSDK || (await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.20.0/+esm')).default; // AnthropicSDK: a test stand-in
-    const client = new sdk({apiKey:key, dangerouslyAllowBrowser:true});
+    if (!P.auth.isSignedIn()) { await P.auth.signIn(); window.puterUi?.(); } // must run before any other await: browsers only allow pop-ups straight from a click
     const messages = typeof input === 'string' ? [{role:'user', content:input}] : input;
-    stream = client.beta.messages.stream({model:'claude-opus-5-5', max_tokens:16000, output_config:{effort:'medium'},
-      betas:['server-side-fallback-2026-07-01'], fallbacks:'default', messages}, {signal:o.signal});
-    stream.on('text', (d, snap) => { text = snap; if (snap.trim()) o.onText?.({text:snap, delta:d}); });
-    const m = await stream.finalMessage();
-    if (m.stop_reason === 'refusal') throw {code:'refused'};
-    text = m.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    const resp = await P.ai.chat(messages, {model:'claude-sonnet-5-5', stream:true, max_tokens:16000, signal:o.signal});
+    let truncated = false;
+    for await (const part of resp) {
+      if (['max_tokens', 'length'].includes(part?.finish_reason ?? part?.stop_reason ?? part?.stopReason)) truncated = true;
+      if (o.signal?.aborted) throw {code:'cancelled'};
+      if (part?.type === 'error') throw {code:'upstream_error', message:part.message};
+      if (part?.text && (!part.type || part.type === 'text')) { text += part.text; o.onText?.({text, delta:part.text}); }
+    }
     if (!text.trim()) throw {code:'empty_completion'};
-    return {text, truncated:m.stop_reason === 'max_tokens'};
+    return {text, truncated};
   } catch (e) {
-    if (e?.code && !e.status) throw e;
-    const st = e?.status, code = o.signal?.aborted || e?.name === 'APIUserAbortError' ? 'cancelled' : st === 401 || st === 403 ? 'bad_key' : st === 429 ? 'rate_limited' : st ? 'upstream_error' : 'no_network';
-    throw {code, message:String(e?.message || e), text:text || undefined};
+    // Puter rejects in several shapes: {error:'code', msg}, {error:{code, message}}, {code, message} or {status, message}.
+    const err = e?.error?.code ?? (typeof e?.error === 'string' ? e.error : undefined) ?? e?.code ?? e?.name;
+    const code = o.signal?.aborted || err === 'AbortError' || err === 'cancelled' ? 'cancelled'
+      : ['popup_blocked', 'auth_window_closed', 'auth_canceled', 'not_available_in_app', 'unsupported_origin'].includes(err) || e?.status === 401 ? 'no_signin'
+      : ['insufficient_funds', 'subscription_required'].includes(err) || e?.status === 402 ? 'no_credit'
+      : ['too_many_requests', 'upstream_rate_limited'].includes(err) || e?.status === 429 ? 'rate_limited'
+      : err === 'network_error' ? 'no_network' : e?.code && typeof e.code === 'string' && !e.status ? e.code : 'upstream_error';
+    throw {code, message:String(e?.error?.message || e?.message || e?.msg || err || e), text:text || undefined};
   }
 };
-const keyUi = () => document.querySelectorAll('.keyf').forEach(f => { const has = !!getKey(); f.hidden = has; f.nextElementSibling.hidden = !has; });
-(window.claude?.use ? window.claude.use('sample') : Promise.resolve(keySample)).then(sample => {
+(window.claude?.use ? window.claude.use('sample') : Promise.resolve(puterSample)).then(sample => {
   if (!sample) return;
   $('ai').hidden = $('aiLink').hidden = $('askLink').hidden = $('ask').hidden = false;
-  if (sample === keySample) {
-    for (const id of ['ai', 'ask']) { const frag = $('keyT').content.cloneNode(true); $(id).querySelector('.lede').after(frag); }
-    document.querySelectorAll('.keyf').forEach(f => f.onsubmit = e => { e.preventDefault(); const v = f.querySelector('input').value.trim(); if (!v) return;
-      try { localStorage.setItem(AKEY, v); } catch (x) {} f.querySelector('input').value = ''; keyUi(); });
-    document.querySelectorAll('.keyon .link').forEach(b => b.onclick = () => { try { localStorage.removeItem(AKEY); } catch (x) {} keyUi(); });
-    keyUi(); applyLang();
+  if (sample === puterSample) {
+    for (const id of ['ai', 'ask']) $(id).querySelector('.lede').after($('keyT').content.cloneNode(true));
+    const outUi = () => document.querySelectorAll('.keyon .link').forEach(b => b.hidden = !window.puter?.auth?.isSignedIn?.());
+    document.querySelectorAll('.keyon .link').forEach(b => b.onclick = async () => { await window.puter?.auth?.signOut(); outUi(); });
+    window.puterUi = outUi; outUi(); applyLang();
   }
   // Codes after which Claude stays unavailable in this view: hide the feature, never re-ask.
   const GONE = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
   const hideAi = () => { $('ai').hidden = $('aiLink').hidden = $('askLink').hidden = $('ask').hidden = true; };
-  const errText = e => t({rate_limited:'rd.rate', session_expired:'qa.signin', bad_key:'qa.badkey', no_key:'qa.nokey', no_network:'qa.nonet'}[e?.code] || 'qa.fail');
-  const keyTrouble = e => { if (['bad_key', 'no_key'].includes(e?.code)) { if (e.code === 'bad_key') try { localStorage.removeItem(AKEY); } catch (x) {} keyUi(); } };
+  const errText = e => t({rate_limited:'rd.rate', session_expired:'qa.signin', no_signin:'qa.puterin', no_credit:'qa.nocredit', no_network:'qa.nonet'}[e?.code] || 'qa.fail');
+  const keyTrouble = () => window.puterUi?.();
   const facts = () => {
     const {v, natal, now} = cur;
     const line = p => `${p.name}: ${dm(p.deg)} ${S[p.sign]}${p.retro && p.name !== 'North Node' ? ' retrograde' : ''}${v.notime ? '' : `, house ${p.house}`}`;
