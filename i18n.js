@@ -154,7 +154,7 @@
     'map.helpW': 'Search for a place, or drag and zoom the map, then tap to drop the pin.', 'map.q': 'Search a place', 'map.go': 'Search',
     'map.nores': 'No places found. Try a nearby town or add the state.', 'map.qfail': 'Search failed. Check your connection and try again.',
     // Reading
-    'qa.h': 'Ask about your chart', 'qa.lede': 'Ask anything about love, work, family or timing. Claude answers from the chart above and remembers your earlier questions until you change the chart.',
+    'qa.h': 'Ask about your chart', 'qa.lede': 'Ask as many questions as you like about love, work, family or timing. Claude answers from your chart and remembers the whole conversation, and each chart keeps its own in this browser.', 'qa.clear': 'Start a new conversation',
     'qa.q': 'Your question', 'qa.ph': 'When is a good time to change jobs?', 'qa.go': 'Ask', 'qa.wait': 'Thinking…', 'qa.fail': 'No answer came back. Try asking again.',
     'qa.stop': 'Stop', 'qa.stopped': 'Stopped.', 'qa.cut': 'The answer was cut short. Ask for less at a time.', 'qa.refused': 'Claude could not answer that. Try asking another way.', 'qa.signin': 'Sign in to Claude again, then ask.',
     'qa.s1': 'What does my chart say about my career?', 'qa.s2': 'When is a good time for marriage?', 'qa.s3': 'What should I watch for this year?', 'qa.s4': 'What are my biggest strengths?', 'nav.ask': 'Ask',

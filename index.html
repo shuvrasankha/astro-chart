@@ -127,7 +127,8 @@ td small{color:var(--mute);font-size:13px}
 @media(max-width:700px){.year{grid-template-columns:minmax(0,1fr)}}
 #reading{margin-top:22px;max-width:74ch;display:grid;gap:12px}
 #reading h3{margin-top:12px;color:var(--acc)}
-#qaBox{margin-top:40px;max-width:74ch}
+#qaBox>*{max-width:74ch}
+#qaClear{justify-self:start;margin-top:14px}
 #qa{display:grid;gap:14px;margin-top:16px}
 #qa>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px;display:grid;gap:10px}
 #qa .q{font-weight:600;color:var(--soft)}
@@ -171,7 +172,7 @@ footer{color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
-<nav aria-label="Sections" data-ia="nav.a"><b data-i="app.title">Birth chart reader</b><div class="scroll"><a data-i="nav.chart" href="#top">Chart</a><a data-i="nav.signs" href="#core">Signs</a><a data-i="nav.vedic" href="#vedic">Vedic</a><a data-i="nav.match" href="#match">Matching</a><a data-i="nav.today" href="#today">Today</a><a data-i="nav.reading" href="#ai" id="aiLink" hidden>Reading</a><a data-i="nav.ask" href="#qaBox" id="askLink" hidden>Ask</a></div><select id="lang" aria-label="Language" data-ia="lang.label"></select></nav>
+<nav aria-label="Sections" data-ia="nav.a"><b data-i="app.title">Birth chart reader</b><div class="scroll"><a data-i="nav.chart" href="#top">Chart</a><a data-i="nav.signs" href="#core">Signs</a><a data-i="nav.vedic" href="#vedic">Vedic</a><a data-i="nav.match" href="#match">Matching</a><a data-i="nav.today" href="#today">Today</a><a data-i="nav.reading" href="#ai" id="aiLink" hidden>Reading</a><a data-i="nav.ask" href="#ask" id="askLink" hidden>Ask</a></div><select id="lang" aria-label="Language" data-ia="lang.label"></select></nav>
 <header class="band" id="top">
 <svg id="stars" aria-hidden="true"></svg>
 <div class="wrap">
@@ -386,17 +387,21 @@ footer{color:var(--mute);font-size:14px}
 <p data-i="rd.lede" class="lede">Claude reads the whole chart and today's sky together and writes a personal reading: character, love, work and the year ahead, plus your kundli match once you have matched two charts above.</p>
 <button data-i="rd.go" class="go" id="askBtn" type="button">Write my reading</button>
 <div id="reading" aria-live="polite"></div>
-<div id="qaBox">
-<h3 data-i="qa.h">Ask about your chart</h3>
-<p class="note" data-i="qa.lede">Ask anything about love, work, family or timing. Claude answers from the chart above and remembers your earlier questions until you change the chart.</p>
-<div id="qaS" class="chips"><button type="button" class="ghost" data-i="qa.s1">What does my chart say about my career?</button><button type="button" class="ghost" data-i="qa.s2">When is a good time for marriage?</button><button type="button" class="ghost" data-i="qa.s3">What should I watch for this year?</button><button type="button" class="ghost" data-i="qa.s4">What are my biggest strengths?</button></div>
-<div id="qa" aria-live="polite"></div>
-<form id="qaF" class="qaf"><label for="qaQ" class="sr" data-i="qa.q">Your question</label><textarea id="qaQ" rows="2" maxlength="500" placeholder="When is a good time to change jobs?" data-ip="qa.ph"></textarea><button type="submit" class="go" id="qaGo" data-i="qa.go">Ask</button></form>
-</div>
 </div>
 </section>
 
-<footer class="band alt"><div class="wrap" data-i="foot">Positions come from astronomy-engine and are accurate to well under a degree. The interpretations are traditional astrology, offered for reflection and fun, not as fact or advice.</div></footer>
+<section class="band alt" id="ask" hidden>
+<div class="wrap" id="qaBox">
+<h2 data-i="qa.h">Ask about your chart</h2>
+<p class="lede" data-i="qa.lede">Ask as many questions as you like about love, work, family or timing. Claude answers from your chart and remembers the whole conversation, and each chart keeps its own in this browser.</p>
+<div id="qaS" class="chips"><button type="button" class="ghost" data-i="qa.s1">What does my chart say about my career?</button><button type="button" class="ghost" data-i="qa.s2">When is a good time for marriage?</button><button type="button" class="ghost" data-i="qa.s3">What should I watch for this year?</button><button type="button" class="ghost" data-i="qa.s4">What are my biggest strengths?</button></div>
+<div id="qa" aria-live="polite"></div>
+<form id="qaF" class="qaf"><label for="qaQ" class="sr" data-i="qa.q">Your question</label><textarea id="qaQ" rows="2" maxlength="500" placeholder="When is a good time to change jobs?" data-ip="qa.ph"></textarea><button type="submit" class="go" id="qaGo" data-i="qa.go">Ask</button></form>
+<button type="button" class="ghost" id="qaClear" data-i="qa.clear" hidden>Start a new conversation</button>
+</div>
+</section>
+
+<footer class="band"><div class="wrap" data-i="foot">Positions come from astronomy-engine and are accurate to well under a degree. The interpretations are traditional astrology, offered for reflection and fun, not as fact or advice.</div></footer>
 
 <dialog id="mapD" aria-labelledby="mapH">
 <h2 id="mapH" data-i="map.h">Pick your place of birth</h2>
@@ -464,7 +469,7 @@ function write(v, p = '') {
   if (!p) document.querySelector(`[name=zod][value=${v.zod === 's' ? 's' : 't'}]`).checked = true;
 }
 
-let cur = null;
+let cur = null, qaLoad = null;
 // Validates birth inputs; returns an error message, or the UTC birth instant.
 function birthUtc(v) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return t('e.date');
@@ -482,7 +487,7 @@ function run(v, sample) {
   const natal = Astro.chart(utc, v.lat, v.lng, sid);
   const now = Astro.chart(new Date(), v.lat, v.lng, sid);
   cur = {v, natal, now, utc, sample};
-  $('qa').replaceChildren(); // answers belong to the chart they were asked about
+  qaLoad?.(); // each chart shows its own conversation
   draw(natal, v.notime);
   sky();
   const when = new Date(y, mo - 1, d).toLocaleDateString(I18N.locale(), {day:'numeric', month:'long', year:'numeric'});
@@ -1057,10 +1062,10 @@ if (!READY.includes(savedLang) || savedLang === 'en') { applyLang(); start(); } 
 let ctl = null;
 (window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).then(sample => {
   if (!sample) return;
-  $('ai').hidden = $('aiLink').hidden = $('askLink').hidden = false;
+  $('ai').hidden = $('aiLink').hidden = $('askLink').hidden = $('ask').hidden = false;
   // Codes after which Claude stays unavailable in this view: hide the feature, never re-ask.
   const GONE = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
-  const hideAi = () => { $('ai').hidden = $('aiLink').hidden = $('askLink').hidden = true; };
+  const hideAi = () => { $('ai').hidden = $('aiLink').hidden = $('askLink').hidden = $('ask').hidden = true; };
   const errText = e => t(e?.code === 'rate_limited' ? 'rd.rate' : e?.code === 'session_expired' ? 'qa.signin' : 'qa.fail');
   const facts = () => {
     const {v, natal, now} = cur;
@@ -1109,24 +1114,34 @@ let ctl = null;
     } finally { $('askBtn').disabled = false; }
   };
   // Questions: a chat whose first turn is the instructions and the chart; later turns are the viewer's questions and Claude's answers.
+  // Each chart keeps its own conversation (last 5 charts, in this browser), so switching back brings it back.
+  const QKEY = 'astro.qa.v1', ckey = v => [v.date, v.time, v.notime, v.lat, v.lng, v.zod].join('|');
+  let store = {}; try { store = JSON.parse(localStorage.getItem(QKEY)) || {}; } catch (e) {}
+  const save = () => { const ks = Object.keys(store); for (const k of ks.slice(0, Math.max(0, ks.length - 5))) delete store[k]; try { localStorage.setItem(QKEY, JSON.stringify(store)); } catch (e) {} };
   let turns = [], turnsFor = null, qctl = null;
+  const showIn = (ans, s) => ans.replaceChildren(...s.split('\n').filter(l => l.trim()).map(l => { const el = document.createElement('p'); el.textContent = l.replace(/\*\*/g, '').replace(/^#+\s*/, ''); return el; }));
+  const addItem = q => { const item = document.createElement('div'), qp = document.createElement('p'), ans = document.createElement('div');
+    qp.className = 'q'; qp.textContent = q; item.append(qp, ans); $('qa').append(item); return ans; };
+  qaLoad = () => { qctl?.abort(); turnsFor = cur; const k = ckey(cur.v); turns = store[k] || [];
+    $('qa').replaceChildren(); for (let i = 0; i + 1 < turns.length; i += 2) showIn(addItem(turns[i].content), turns[i + 1].content);
+    $('qaClear').hidden = !turns.length; };
+  qaLoad();
+  $('qaClear').onclick = () => { qctl?.abort(); delete store[ckey(cur.v)]; save(); qaLoad(); };
   const busy = on => { $('qaGo').textContent = t(on ? 'qa.stop' : 'qa.go'); $('qaGo').classList.toggle('ghost', on); $('qaGo').classList.toggle('go', !on); };
   const ask = async q => {
     if (!cur || !q) return;
-    if (turnsFor !== cur) { turns = []; turnsFor = cur; }
+    if (turnsFor !== cur) qaLoad();
     const {natal, text} = facts(), L = I18N.L(), mine = cur, ctl2 = qctl = new AbortController();
     const rules = `You are a warm, perceptive astrologer. The viewer will ask questions about this ${natal.sidereal ? 'Vedic sidereal (Lahiri)' : 'Western tropical'} birth chart (whole-sign houses), which is theirs unless they say otherwise.\n\n${text}\n\nAnswer each question directly in 80 to 200 words, as astrology would, naming the placements, dasha periods, Sade Sati, Dhaiya or transits that bear on it; for timing, give years or months from the periods above. Follow-up questions build on the earlier answers. If a question is not about this chart or astrology, say in one sentence that you can only answer questions about the chart. For health, legal or money decisions, give the astrological view and suggest also asking a qualified professional. Plain text only: no markdown, bullets or headings. Answer in the language the question is written in${I18N.lang === 'en' ? '' : `; if that is unclear, in ${L.english} (${L.name}), in its own script`}.`;
-    const input = [{role:'user', content:rules}, ...turns.slice(-12), {role:'user', content:q}];
-    const item = document.createElement('div'), qp = document.createElement('p'), ans = document.createElement('div');
-    qp.className = 'q'; qp.textContent = q; ans.textContent = t('qa.wait'); item.append(qp, ans); $('qa').append(item);
-    item.scrollIntoView?.({block:'nearest'});
-    const show = s => ans.replaceChildren(...s.split('\n').filter(l => l.trim()).map(l => { const el = document.createElement('p'); el.textContent = l.replace(/\*\*/g, '').replace(/^#+\s*/, ''); return el; }));
+    const input = [{role:'user', content:rules}, ...turns.slice(-40), {role:'user', content:q}];
+    const ans = addItem(q), show = s => showIn(ans, s); ans.textContent = t('qa.wait');
+    ans.parentNode.scrollIntoView?.({block:'nearest'});
     const note = k => ans.append(Object.assign(document.createElement('p'), {className:'note', textContent:typeof k === 'string' ? t(k) : errText(k)}));
     $('qaQ').value = ''; busy(true);
     try {
       const r = await sample(input, {cache:false, signal:ctl2.signal, onText:({text}) => show(text)});
       show(r.text); if (r.truncated) note('qa.cut');
-      if (turnsFor === mine) turns.push({role:'user', content:q}, {role:'assistant', content:r.text});
+      if (turnsFor === mine) { turns.push({role:'user', content:q}, {role:'assistant', content:r.text}); const k = ckey(mine.v); delete store[k]; store[k] = turns.slice(-40); save(); $('qaClear').hidden = false; }
     } catch (x) {
       if (GONE.includes(x?.code)) hideAi();
       else if (x?.code === 'cancelled') { x.text ? show(x.text) : ans.replaceChildren(); note('qa.stopped'); }
