@@ -808,7 +808,7 @@ function render(c, now, notime) {
   vedic(c, notime);
 }
 
-const my = d => d.toLocaleDateString(I18N.locale(), {month:'short', year:'numeric'});
+const my = d => d.toLocaleDateString(I18N.locale(), {month:I18N.lang === 'en' ? 'short' : 'long', year:'numeric'}); // Indian-language short months are clipped (ডিসেঃ)
 const myEn = d => d.toLocaleDateString(undefined, {month:'short', year:'numeric'});
 // North Indian kundli: houses are fixed boxes, house 1 is the top diamond and they run anticlockwise; signs rotate.
 const KH = [[150,75],[75,25],[25,75],[75,150],[25,225],[75,275],[150,225],[225,275],[275,225],[225,150],[275,75],[225,25]];
@@ -1222,7 +1222,8 @@ function applyLang() {
 function nativeDigits() {
   const dg = I18N.L().digits; if (!dg) return;
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement?.closest('option,script,style') ? 2 : 1});
-  for (let n; (n = w.nextNode());) { const v = n.nodeValue.replace(/(?<!D\d*)[0-9]/g, x => dg[x]); if (v !== n.nodeValue) n.nodeValue = v; }
+  for (let n; (n = w.nextNode());) { if (/[A-Za-z]{3}/.test(n.nodeValue) && !/[\u0900-\u0BFF]/.test(n.nodeValue)) continue; // English text, such as an English answer, keeps its digits
+    const v = n.nodeValue.replace(/(?<!D\d*)[0-9]/g, x => dg[x]); if (v !== n.nodeValue) n.nodeValue = v; }
 }
 new MutationObserver(nativeDigits).observe(document.body, {subtree:true, childList:true, characterData:true});
 async function setLang(code) {
